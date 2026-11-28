@@ -7,6 +7,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { type Lang, asset, pick, route, routeKey, t } from '../i18n/ui';
 import { person } from '../data/profile';
+// Head scripts kept in files so astro.config.mjs can hash them for the CSP.
+import themeInit from '../scripts/inline/theme-init.js?raw';
+import pageTransitions from '../scripts/inline/page-transitions.js?raw';
 
 interface Props {
   lang: Lang;
@@ -51,6 +54,24 @@ const jsonLd = {
   ],
   sameAs: [person.links.linkedin, person.links.scholar, person.links.github, person.links.orcid],
 };
+// Same-origin prefetch on hover/press ("moderate"): page routes only.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const speculation = {
+  prefetch: [
+    {
+      where: {
+        and: [
+          { or: [{ href_matches: `${base}/` }, { href_matches: `${base}/*/` }] },
+          { not: { selector_matches: '[download], [target="_blank"]' } },
+        ],
+      },
+      eagerness: 'moderate',
+    },
+  ],
+};
+
+// Escape "<" so no string in the data can close the script element.
+const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -58,7 +79,10 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="text-scale" content="scale" />
     <title>{fullTitle}</title>
+    <!-- Paint (and capture page transitions) only once the first heading block is parsed. -->
+    <link rel="expect" href="#page-head" blocking="render" />
     <meta name="description" content={description} />
     <meta name="author" content={person.name} />
     {noindex && <meta name="robots" content="noindex" />}
@@ -97,19 +121,17 @@ const jsonLd = {
     <meta property="og:locale:alternate" content={lang === 'it' ? 'en_GB' : 'it_IT'} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={jsonLdText} />
 
-    <script is:inline>
-      // Mark that scripts run, so JS-only states (collapsed menu, pending
-      // reveals, pause buttons) never hide content when JavaScript is off.
-      document.documentElement.classList.add('js');
-      // Apply a saved theme before first paint. Stored only after the visitor
-      // presses the theme button; never sent anywhere.
-      try {
-        const saved = localStorage.getItem('theme');
-        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-      } catch (_) {}
-    </script>
+    <!--
+      Prefetch (never prerender) pages of this site when a link is pointed at or
+      pressed: only page URLs under the base path (so same-origin), never
+      downloads, new-tab links, the CV PDF or images. Declared on the privacy page.
+    -->
+    <script type="speculationrules" set:html={JSON.stringify(speculation)} />
+
+    <script is:inline set:html={themeInit} />
+    <script is:inline data-base={base} set:html={pageTransitions} />
   </head>
   <body>
     <a class="skip-link" href="#content">{t(lang, 'skip')}</a>

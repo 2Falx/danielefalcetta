@@ -41,6 +41,8 @@ const copy = {
 // Figures only for the three projects featured on Home; the others are compact rows.
 const featured = projects.filter((p) => p.featured);
 const others = projects.filter((p) => !p.featured);
+// The first figure is the desktop LCP element: load it eagerly and early.
+const lcpFigure = featured.findIndex((p) => p.figure);
 
 // Full-size versions for the "view at full size" link: a large WebP instead of the multi-megabyte original PNG.
 const fullSize = new Map(
@@ -60,12 +62,12 @@ const markSelf = (authors: string) =>
 ---
 
 <Base lang={lang} title={pick(copy.title, lang)} description={pick(copy.description, lang)}>
-  <header class="wrap page-head research-head">
+  <header id="page-head" class="wrap page-head research-head">
     <div class="research-head__text">
       <h1>{pick(copy.title, lang)}</h1>
       <p>{pick(copy.lead, lang)}</p>
     </div>
-    <div class="research-head__figure">
+    <div class="research-head__figure recede">
       <WillisGraph lang={lang} />
     </div>
   </header>
@@ -100,7 +102,8 @@ const markSelf = (authors: string) =>
                       width={1200}
                       widths={[480, 800, 1200]}
                       sizes="(min-width: 60rem) 40rem, 100vw"
-                      loading="lazy"
+                      loading={n === lcpFigure ? 'eager' : 'lazy'}
+                      fetchpriority={n === lcpFigure ? 'high' : undefined}
                     />
                   </a>
                   <figcaption>
@@ -255,6 +258,8 @@ const markSelf = (authors: string) =>
   .project h3 {
     font-size: var(--step-2);
     margin-top: var(--space-2xs) !important;
+    /* Text-sized box, so the title morph from Home travels between two titles, not into the column. */
+    width: fit-content;
   }
 
   .project__erc {

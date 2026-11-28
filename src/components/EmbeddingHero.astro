@@ -234,28 +234,28 @@ const viewBox = `0 0 ${W * U} ${H * U}`;
   }
 
   .emb .emb__halos {
-    fill: color-mix(in srgb, var(--vein) 7%, transparent);
+    fill: color-mix(in oklab, var(--vein) 7%, transparent);
     stroke: none;
   }
 
   .emb__links--far {
-    stroke: color-mix(in srgb, var(--vein) 25%, var(--plate));
+    stroke: color-mix(in oklab, var(--vein) 25%, var(--plate));
     stroke-width: 9;
   }
 
   .emb__links--near {
-    stroke: color-mix(in srgb, var(--vein) 45%, var(--plate));
+    stroke: color-mix(in oklab, var(--vein) 45%, var(--plate));
     stroke-width: 12;
   }
 
   .emb__docs--far {
-    stroke: color-mix(in srgb, var(--vein) 40%, var(--plate));
+    stroke: color-mix(in oklab, var(--vein) 40%, var(--plate));
     stroke-width: 45;
     opacity: 0.55;
   }
 
   .emb__docs--mid {
-    stroke: color-mix(in srgb, var(--vein) 70%, var(--plate));
+    stroke: color-mix(in oklab, var(--vein) 70%, var(--plate));
     stroke-width: 65;
     opacity: 0.8;
   }
@@ -299,20 +299,20 @@ const viewBox = `0 0 ${W * U} ${H * U}`;
 
   /* Dark theme: retrieval glows a little; the corpus stays flat. */
   :global(:root[data-theme='dark']) .emb .emb__halos {
-    fill: color-mix(in srgb, var(--vein) 10%, transparent);
+    fill: color-mix(in oklab, var(--vein) 10%, transparent);
   }
 
   :global(:root[data-theme='dark']) .emb__retrieval {
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--artery) 70%, transparent));
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--artery) 70%, transparent));
   }
 
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .emb .emb__halos {
-      fill: color-mix(in srgb, var(--vein) 10%, transparent);
+      fill: color-mix(in oklab, var(--vein) 10%, transparent);
     }
 
     :global(:root:not([data-theme='light'])) .emb__retrieval {
-      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--artery) 70%, transparent));
+      filter: drop-shadow(0 0 4px color-mix(in oklab, var(--artery) 70%, transparent));
     }
   }
 

@@ -42,7 +42,10 @@ const items: { key: string; label: UIKey }[] = [
           items.map((i, n) => (
             <li style={`--i:${n}`}>
               <a href={route(lang, i.key)} aria-current={current === i.key ? 'page' : undefined}>
-                {t(lang, i.label)}
+                <span class="nav-label">
+                  {t(lang, i.label)}
+                  {current === i.key && <span class="nav-mark" aria-hidden="true" />}
+                </span>
               </a>
             </li>
           ))
@@ -109,20 +112,43 @@ const items: { key: string; label: UIKey }[] = [
     window.matchMedia('(min-width: 48rem)').addEventListener('change', () => setOpen(false));
   }
 
+  // Two-state toggle (modern-web-guidance: dark-mode-toggle): the stored value
+  // exists only while the visitor overrides the system scheme. Toggling back
+  // to the system scheme deletes it, so a later OS switch is followed again.
   const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
   if (themeBtn) {
     const root = document.documentElement;
-    const current = () =>
-      (root.dataset.theme as 'light' | 'dark' | undefined) ??
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    const sync = () => themeBtn.setAttribute('aria-pressed', String(current() === 'dark'));
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const system = (): 'light' | 'dark' => (darkQuery.matches ? 'dark' : 'light');
+    const current = () => (root.dataset.theme as 'light' | 'dark' | undefined) ?? system();
+    // Browser chrome (address bar) follows the theme actually shown.
+    const themeColor = { light: '#f5f6f8', dark: '#0b0f17' };
+    const syncChrome = () => {
+      const override = root.dataset.theme as 'light' | 'dark' | undefined;
+      document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+        m.content = themeColor[override ?? (m.media.includes('dark') ? 'dark' : 'light')];
+      });
+    };
+    const sync = () => {
+      themeBtn.setAttribute('aria-pressed', String(current() === 'dark'));
+      syncChrome();
+    };
     sync();
+    darkQuery.addEventListener('change', sync);
     themeBtn.addEventListener('click', () => {
       const next = current() === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
       try {
-        localStorage.setItem('theme', next);
-      } catch (_) {}
+        if (next === system()) {
+          delete root.dataset.theme;
+          localStorage.removeItem('theme');
+        } else {
+          root.dataset.theme = next;
+          localStorage.setItem('theme', next);
+        }
+      } catch (_) {
+        if (next === system()) delete root.dataset.theme;
+        else root.dataset.theme = next;
+      }
       sync();
     });
   }
@@ -133,7 +159,7 @@ const items: { key: string; label: UIKey }[] = [
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--plate) 88%, transparent);
+    background: color-mix(in oklab, var(--plate) 88%, transparent);
     backdrop-filter: saturate(1.4) blur(10px);
     -webkit-backdrop-filter: saturate(1.4) blur(10px);
     border-bottom: 1px solid var(--rule);
@@ -179,10 +205,19 @@ const items: { key: string; label: UIKey }[] = [
 
   .site-nav a[aria-current='page'] {
     color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--artery);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.45em;
+  }
+
+  /* Current-page bar under the label: an element, not an underline, so it can slide to the new item on page change. */
+  .nav-label {
+    position: relative;
+  }
+
+  .nav-mark {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 0.15em);
+    border-top: 2px solid var(--artery);
+    pointer-events: none;
   }
 
   @media (hover: hover) {
@@ -216,9 +251,14 @@ const items: { key: string; label: UIKey }[] = [
     width: 1.25rem;
     height: 1.25rem;
     grid-area: 1 / 1;
-    transition:
-      opacity 200ms ease,
-      transform 300ms var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-toggle svg {
+      transition:
+        opacity 200ms ease,
+        transform 300ms var(--ease-out);
+    }
   }
 
   .icon-moon {

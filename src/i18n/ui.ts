@@ -38,12 +38,12 @@ const ui = {
     it: 'Il circolo di Willis disegnato come grafo',
   },
   'fig.desc': {
-    en: 'Schematic of the arterial ring at the base of the brain, shown in 3D from an oblique angle. The ring is formed by the anterior and posterior cerebral arteries, the anterior and posterior communicating arteries and the internal carotid arteries; the basilar artery feeds it and the middle cerebral arteries branch off it. Bifurcations are drawn as nodes and vessel segments as edges.',
-    it: 'Schema dell’anello arterioso alla base del cervello, mostrato in 3D da un’angolazione obliqua. L’anello è formato dalle arterie cerebrali anteriori e posteriori, dall’arteria comunicante anteriore, dalle comunicanti posteriori e dalle carotidi interne; l’arteria basilare lo alimenta e da esso si diramano le arterie cerebrali medie. Le biforcazioni sono disegnate come nodi e i segmenti dei vasi come archi.',
+    en: 'Schematic of the arterial ring at the base of the brain, shown in 3D from an oblique angle. The ring is formed by the anterior and posterior cerebral arteries, the anterior and posterior communicating arteries and the internal carotid arteries. The basilar artery feeds the ring. The middle cerebral arteries branch off it. Bifurcations are drawn as nodes and vessel segments as edges.',
+    it: 'Schema dell’anello arterioso alla base del cervello, mostrato in 3D da un’angolazione obliqua. L’anello è formato dalle arterie cerebrali anteriori e posteriori, dall’arteria comunicante anteriore, dalle comunicanti posteriori e dalle carotidi interne. L’arteria basilare alimenta l’anello. Ne partono le arterie cerebrali medie. Le biforcazioni sono disegnate come nodi e i segmenti dei vasi come archi.',
   },
   'fig.caption': {
-    en: 'The Circle of Willis as a graph: brain vessels like these were the subject of my PhD.',
-    it: 'Il circolo di Willis come grafo: vasi cerebrali di questo tipo sono stati l’oggetto del mio dottorato.',
+    en: 'The Circle of Willis as a graph. Brain vessels like these were the subject of my PhD.',
+    it: 'Il circolo di Willis come grafo. Vasi cerebrali di questo tipo sono stati l’oggetto del mio dottorato.',
   },
 
   'emb.title': { en: 'Retrieval in an embedding space', it: 'Retrieval in uno spazio di embedding' },
@@ -63,7 +63,6 @@ const ui = {
   'details': { en: 'Details', it: 'Dettagli' },
 
   'cta.cv': { en: 'Download CV (PDF)', it: 'Scarica il CV (PDF)' },
-  'cta.email': { en: 'Email me', it: 'Scrivimi' },
 
   'footer.privacy': { en: 'Privacy', it: 'Privacy' },
   'footer.nav': { en: 'Site pages', it: 'Pagine del sito' },
@@ -79,7 +78,7 @@ const ui = {
   'talks.all': { en: 'All talks', it: 'Tutti gli interventi' },
   'talks.prev': { en: 'Previous talks', it: 'Interventi precedenti' },
   'talks.next': { en: 'Next talks', it: 'Interventi successivi' },
-  'talks.allDecks': { en: 'All decks', it: 'Tutte le slide' },
+  'talks.allDecks': { en: 'All slides', it: 'Tutte le slide' },
 
   'slides.preview': { en: 'Preview', it: 'Anteprima' },
   'slides.load': { en: 'Load slides from Google', it: 'Carica le slide da Google' },

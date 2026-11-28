@@ -17,14 +17,14 @@ const copy = {
     it: 'Una selezione di interventi, 2023–2026: spotlight e Doctoral Consortium a MICCAI 2025, intervento su invito presso Viz.ai, discussione della tesi di dottorato.',
   },
   lead: {
-    en: 'Selected talks from my PhD years. Every deck is public.',
+    en: 'Selected talks from my PhD years. All slides are public.',
     it: 'Una selezione di interventi degli anni del dottorato. Tutte le slide sono pubbliche.',
   },
 };
 ---
 
 <Base lang={lang} title={pick(copy.title, lang)} description={pick(copy.description, lang)}>
-  <header class="wrap page-head">
+  <header id="page-head" class="wrap page-head">
     <h1>{pick(copy.title, lang)}</h1>
     <p>{pick(copy.lead, lang)}</p>
   </header>
@@ -33,7 +33,7 @@ const copy = {
     <TalkRail talks={talks} lang={lang} variant="grid" preview level={2} />
   </div>
 
-  <dialog class="deck-dialog" aria-labelledby="deck-title" data-deck-dialog>
+  <dialog class="deck-dialog" aria-labelledby="deck-title" closedby="any" data-deck-dialog>
     <div class="deck-dialog__inner">
       <div class="deck-dialog__top">
         <h2 id="deck-title" class="deck-dialog__title" data-title></h2>
@@ -92,7 +92,6 @@ const copy = {
     const loadBox = q<HTMLElement>('.deck-dialog__load');
     const tplLoading = q<HTMLTemplateElement>('template[data-loading]');
     const tplSlow = q<HTMLTemplateElement>('template[data-slow]');
-    let trigger: HTMLButtonElement | null = null;
     let embed = '';
     let timer = 0;
 
@@ -107,7 +106,6 @@ const copy = {
     };
 
     const open = async (btn: HTMLButtonElement) => {
-      trigger = btn;
       reset();
       embed = btn.dataset.embed!;
       titleEl.textContent = btn.dataset.title!;
@@ -146,15 +144,24 @@ const copy = {
       btn.addEventListener('click', () => open(btn)),
     );
     q<HTMLButtonElement>('[data-close]').addEventListener('click', close);
-    // Click on the backdrop (outside the panel) closes.
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) close();
-    });
-    // Esc closes natively; clean up and return focus in every case.
-    dialog.addEventListener('close', () => {
-      reset();
-      trigger?.focus();
-    });
+    // Backdrop click closes: native with closedby="any" (Chromium, Firefox).
+    // Elsewhere, require press and release outside the dialog's box: the
+    // dialog itself is also the target of its scrollbar and of selection
+    // drags, so a target check would close on those.
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => (pressedOutside = outside(e)));
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e)) close();
+        pressedOutside = false;
+      });
+    }
+    // Esc, backdrop or Close: clean up. The browser returns focus to the trigger.
+    dialog.addEventListener('close', reset);
 
     loadBtn.addEventListener('click', () => {
       if (loadBtn.getAttribute('aria-disabled') === 'true' || !embed) return;
@@ -201,9 +208,17 @@ const copy = {
     overflow: auto;
   }
 
+  /* The page underneath must not scroll while the modal is open
+     (progressive: browsers that ignore it still contain overflowing content). */
+  .deck-dialog:modal {
+    overscroll-behavior: contain;
+  }
+
   .deck-dialog::backdrop {
     background: rgb(11 15 23 / 0.62);
     backdrop-filter: blur(3px);
+    overflow: hidden;
+    overscroll-behavior: contain;
   }
 
   .deck-dialog__inner {
@@ -276,7 +291,12 @@ const copy = {
     height: 100%;
     border: 0;
     opacity: 0;
-    transition: opacity 200ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .deck-dialog__stage :global(.deck-dialog__iframe) {
+      transition: opacity 200ms ease-out;
+    }
   }
 
   .deck-dialog__stage :global(.deck-dialog__iframe.is-loaded) {
@@ -289,7 +309,7 @@ const copy = {
     display: grid;
     gap: var(--space-2xs);
     padding: var(--space-s) var(--space-m);
-    background: color-mix(in srgb, var(--plate) 92%, transparent);
+    background: color-mix(in oklab, var(--plate) 92%, transparent);
     font-size: var(--step--1);
     font-weight: 600;
   }
@@ -311,7 +331,7 @@ const copy = {
     inset: 0 0 auto 0;
     height: 2px;
     overflow: hidden;
-    background: color-mix(in srgb, var(--artery) 20%, transparent);
+    background: color-mix(in oklab, var(--artery) 20%, transparent);
   }
 
   .deck-dialog__status :global(.deck-dialog__bar)::after {
@@ -367,21 +387,41 @@ const copy = {
     cursor: progress;
   }
 
-  /* Fallback entrance (no View Transitions): fade and scale in. */
+  /*
+   * Fade and scale in (when there is no View Transition) and out on close.
+   * `allow-discrete` lives in transition-behavior, never in the shorthand,
+   * so browsers that do not know it still run the fade.
+   */
   @media (prefers-reduced-motion: no-preference) {
     .deck-dialog {
+      opacity: 0;
+      transform: scale(0.96);
       transition:
-        opacity 200ms ease-out,
-        transform 200ms var(--ease-out),
-        overlay 200ms allow-discrete,
-        display 200ms allow-discrete;
+        opacity 140ms ease-in,
+        transform 140ms ease-in,
+        overlay 140ms,
+        display 140ms;
+      transition-behavior: allow-discrete;
+    }
+
+    .deck-dialog[open] {
+      opacity: 1;
+      transform: none;
+      transition-duration: 200ms;
+      transition-timing-function: ease-out, var(--ease-out), linear, linear;
     }
 
     .deck-dialog::backdrop {
+      opacity: 0;
       transition:
         opacity 200ms ease-out,
-        overlay 200ms allow-discrete,
-        display 200ms allow-discrete;
+        overlay 200ms,
+        display 200ms;
+      transition-behavior: allow-discrete;
+    }
+
+    .deck-dialog[open]::backdrop {
+      opacity: 1;
     }
 
     @starting-style {
@@ -400,8 +440,8 @@ const copy = {
     }
 
     :global(::view-transition-group(talk-cover)) {
-      animation-duration: 320ms;
-      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      animation-duration: 420ms;
+      animation-timing-function: var(--spring-soft);
     }
   }
 

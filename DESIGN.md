@@ -64,8 +64,14 @@ timeline (sempre con legenda: il colore non è mai l'unico segnale).
 - `.scene-pause` (`ScenePause.astro`): pulsante rotondo 44×44, filetto `--rule`, fondo `--plate`, icone pausa/play; in basso
   a destra di ogni scena che si ripete, allineato alla didascalia. Etichetta "Metti in pausa l'animazione" / "Riprendi
   l'animazione". Visibile solo se il movimento è consentito.
-- Chip degli strumenti (`TechLogo.astro`): logo come sagoma monocromatica (maschera CSS, `currentColor`), colore del marchio
-  al passaggio del mouse; il testo del chip nomina lo strumento, il logo è decorativo. Il primo gruppo è pieno (inchiostro).
+- Chip degli strumenti (`TechLogo.astro`): angoli 6px, testo più piccolo dei bottoni (la pillola è solo per ciò che si
+  clicca). A riposo monocromatici: logo come sagoma (maschera CSS, `currentColor`, `forced-color-adjust: none`), il testo
+  nomina lo strumento, il logo è decorativo. Al passaggio del mouse, o al tocco su telefono (un chip alla volta; un tocco
+  altrove lo spegne), logo e testo prendono il colore del marchio (solo da `simple-icons.json` e Azure), spostato verso il
+  colore del testo quanto basta per 4.5:1 sul testo e 3:1 sul logo, per ogni variante e tema (`src/lib/brand.ts`). Senza
+  colore di marchio (OpenAI, chip senza logo) restano come a riposo. I chip restano voci di elenco, non controlli. Il
+  primo gruppo è pieno (inchiostro): lì il testo resta del colore a riposo e prendono il colore del marchio solo il logo e
+  il bordo.
 - Loghi delle organizzazioni (`Logo.astro`): stessa tecnica; mai a muro, al massimo una riga nella hero e uno alla volta
   nel marchio della timeline.
 - Card di gruppo "Seminari e journal club": tre copertine a ventaglio (solo i deck con lavoro di Daniele; mai le
@@ -81,15 +87,22 @@ timeline (sempre con legenda: il colore non è mai l'unico segnale).
 Regole (valgono per tutto):
 
 1. Il movimento continuo usa solo `transform`/`opacity`. Scritture di attributi SVG solo nelle due scene rAF, raggruppate
-   (≤ 16 scritture per frame, saltate se il valore non cambia).
+   (≤ 16 scritture per frame, saltate se il valore non cambia). Eccezione misurata: nessuna animazione di `transform` sulla
+   scena embedding né sui suoi contenitori (la scena si ridisegna a ogni frame e Chromium la rasterizza di nuovo con un
+   costo circa 20 volte maggiore: frame vuoti, 20 fps). Per questo la deriva allo scroll delle scene in testata
+   (`.recede`) usa `top`, partendo da `0`.
 2. rAF solo mentre l'elemento è visibile **e** la scheda è in primo piano (IntersectionObserver + `visibilitychange`).
 3. Tutto ciò che si ripete per più di 5 secondi ha un **pulsante di pausa** (WCAG 2.2.2).
 4. `prefers-reduced-motion: reduce` mostra un fotogramma statico e significativo: riempimenti completi, nessuna transizione
-   di vista, details istantanei, nessun pulsante di pausa. Il trascinamento delle scene funziona comunque.
+   di vista, details istantanei, nessun pulsante di pausa. Il trascinamento delle scene funziona comunque. Non c'è un reset
+   globale: ogni animazione e ogni transizione che non sia di colore sta dentro
+   `@media (prefers-reduced-motion: no-preference)`; restano solo i cambi di colore (`check_site.py` lo verifica).
 5. Progressive enhancement: nessun contenuto resta nascosto senza JavaScript o senza `animation-timeline`. Gli stati "in
    attesa" valgono solo sotto `:root.js` (classe messa dallo script inline in `<head>`), con un fail-safe CSS di 3 secondi.
 6. Easing: entrata `--ease-out` (`cubic-bezier(0.16, 1, 0.3, 1)`); uscita `ease-in` a circa il 60% della durata di entrata;
-   UI 160–220ms; momenti delle scene 300–600ms.
+   UI 160–220ms; momenti delle scene 300–600ms. `--spring-soft` (molla, sovraelongazione 2.8%) solo dove si tocca qualcosa:
+   pressione dei bottoni, freccia dei details, ventaglio dei seminari, copertina che diventa dialog. Mai su rivelazioni o
+   opacità.
 
 Inventario:
 
@@ -101,15 +114,25 @@ Inventario:
 - **Willis**: si disegna la prima volta che è visibile al 30% (flusso: basilare e carotidi → anello → rami), poi oscilla e
   il "flusso" scorre nei vasi (solo con JS). Pausa. Etichette leggibili sotto 30rem, nascoste sotto 20rem.
 - **Rivelazioni allo scroll** (CSS, `animation-timeline: view()`): `.reveal`, `.reveal-clip`, `.reveal-rule`,
-  `.reveal-stagger`.
+  `.reveal-stagger`. `.recede` sulle scene in testata (hero, Willis di Ricerca): uscendo dallo schermo la scena (disegno,
+  didascalia, pausa) scende di 3rem (1.5rem nella hero su telefono, per non toccare i loghi) e solo il disegno sfuma a
+  0.5; la didascalia resta nitida.
+- **Cambio pagina** (transizioni tra documenti: Chromium 126+, Safari 18.2+; altrove navigazione normale): andando avanti
+  nell'ordine Home → Esperienza → Ricerca → Interventi → Privacy la pagina nuova entra di 24px da destra, tornando
+  indietro da sinistra; EN/IT solo dissolvenza (240ms). L'header resta fermo e la barra rossa della voce attiva scivola
+  sulla nuova voce. Il grafo di Willis passa da Home all'intestazione di Ricerca già disegnato, e il titolo di un progetto
+  cliccato in Home diventa il titolo in Ricerca (480ms). I nomi si assegnano in `pageswap`/`pagereveal` solo se l'elemento
+  è sullo schermo (script in `src/scripts/inline/page-transitions.js`).
 - **Rivelazioni a tempo** (`src/scripts/reveal.ts`, attributo `data-reveal`): chip delle competenze (22ms), riconoscimenti
   (60ms), card dei talk (entrata da destra, 50ms), nodi della timeline.
 - **Esperienza**: il tronco si riempie di rosso con lo scroll; i rami si disegnano entrando nello schermo; ogni nodo si
   accende (anello colorato in 200ms, poi un impulso unico di 600ms); il marchio fisso cambia logo con dissolvenza (420ms
-  entrata, 200ms uscita); i details si aprono in altezza (320ms, Chromium) con i punti sfalsati, freccia ruotata in 220ms.
+  entrata, 200ms uscita); i details si aprono in altezza (320ms, Chromium) con i punti sfalsati, freccia ruotata in 360ms
+  (molla).
 - **Talk**: inclinazione 3D leggera col puntatore fine (±4°/±6°, ritorno 300ms), ombra in dissolvenza, pressione 0.98;
-  apertura del dialog con transizione di vista (la copertina diventa il poster, 320ms) o dissolvenza con scala 0.96→1;
-  barra di caricamento indeterminata.
+  apertura del dialog con transizione di vista (la copertina diventa il poster, 420ms, molla) o dissolvenza con scala
+  0.96→1 (anche in chiusura); barra di caricamento indeterminata. Nella fila di Ricerca i bordi sfumano solo se c'è altro
+  da quel lato (guidati dallo scroll, senza JS) e le copertine ai bordi scendono a 0.95.
 - **Menu mobile**: il pannello scende in 220ms, le voci sfalsate di 40ms.
 
 ## Da non fare

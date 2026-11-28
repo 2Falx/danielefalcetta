@@ -250,7 +250,7 @@ const enPart = lang !== 'en' && !titleLang && stop.enPrefix && title.startsWith(
     }
   }
 
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
       .branch path {
         stroke-dasharray: 1;

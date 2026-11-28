@@ -20,7 +20,6 @@ uv venv .venv --python 3.12 && uv pip install --python .venv playwright axe-play
 .venv/Scripts/python scripts/check_site.py --motion --no-shots   # stessa verifica con le animazioni attive
 .venv/Scripts/python scripts/make_og_image.py     # rigenera public/og-image.png
 .venv/Scripts/python scripts/make_talk_covers.py  # copertine dei talk da Google Slides (solo in sviluppo, poi commit)
-npx skills experimental_install                   # ripristina le skill di terze parti da skills-lock.json
 ```
 
 Rete aziendale: il proxy fa ispezione SSL, Python/requests può fallire con `CERTIFICATE_VERIFY_FAILED`.
@@ -45,6 +44,8 @@ Non disattivare la verifica SSL: scarica i file con `curl` (usa l'archivio certi
   - `Logo` (organizzazioni), `TechLogo` (framework e strumenti), `Icon`
 - `src/lib/` – `willis.ts` (geometria del Circolo di Willis), `embedding.ts` (dati sintetici, grafo k-NN, ricerca e proiezione della scena; condivisi server/client), `scene-pause.ts` (logica del pulsante di pausa).
 - `src/scripts/reveal.ts` – rivelazioni a tempo (`data-reveal`), caricato una volta dal layout.
+- `src/scripts/inline/` – i due script classici in `<head>` (tema prima del primo frame, transizioni tra pagine): Base.astro
+  li inserisce così come sono e `astro.config.mjs` ne calcola l'hash per la CSP.
 - `src/styles/global.css` – token di design e stili base. Vedi `DESIGN.md`.
 - `src/assets/` – immagini ottimizzate da Astro: ritratto, figure dei paper, `logos/` (organizzazioni) e `logos/tech/` (strumenti, metadati in `simple-icons.json`), `talks/` (copertine dei talk, generate da `make_talk_covers.py` e committate). `public/` – file serviti così come sono (CV, favicon, og-image).
 - `scripts/` – `check_site.py` (verifica nel browser; `--motion` per le animazioni attive; controlla anche i target tattili su mobile), `make_og_image.py`, `make_talk_covers.py` (solo in sviluppo, mai in CI).
@@ -71,6 +72,11 @@ Lo stato attuale, garantito dal codice e dichiarato in `src/views/Privacy.astro`
 
 - Non aggiungere analytics, pixel, widget, font o script da CDN senza: (a) valutare se serve il consenso (banner), (b) aggiornare l'informativa in EN e IT, (c) dirlo esplicitamente all'utente.
 - Contenuti esterni (Google Slides, video, mappe) solo **click-to-load**, con avviso prima del click. Mai iframe che si caricano da soli.
+- La **CSP** (`security.csp` in `astro.config.mjs`, emessa come `<meta>`) fa bloccare al browser ogni richiesta verso altri
+  server; l'unica eccezione è `frame-src https://docs.google.com` per le slide. Esiste solo nella build: per verificarla
+  `npm run build && npm run preview` e poi `check_site.py` (un errore CSP compare come errore di console).
+- Prefetch delle pagine del sito (speculation rules in `Base.astro`): solo stessa origine, solo pagine, mai prerender;
+  dichiarato nell'informativa.
 - Nessun modulo di contatto: si usa `mailto:`. Se un giorno serve un modulo: solo i campi necessari, informativa accanto al pulsante, nessuna casella pre-spuntata.
 - Niente numero di telefono né indirizzo sul sito (minimizzazione).
 - Immagini: rimuovi i metadati EXIF/GPS prima di pubblicarle (la pipeline di Astro li toglie dalle immagini in `src/assets/`; i file in `public/` vanno puliti a mano).
@@ -85,6 +91,14 @@ Lo stato attuale, garantito dal codice e dichiarato in `src/views/Privacy.astro`
 - Ogni animazione che si ripete per più di 5 secondi ha un **pulsante di pausa** (`ScenePause`, WCAG 2.2.2); con
   `prefers-reduced-motion` la scena è ferma e il pulsante non compare. Senza JavaScript nessun contenuto resta nascosto
   e la navigazione funziona anche su mobile.
+
+## Supporto dei browser (Baseline)
+
+- Obiettivo: Baseline *Widely available*. *Newly available* e *Limited* solo come miglioramento progressivo: senza di esse la pagina funziona e si legge; se il JavaScript ne dipende, feature detection.
+- Niente polyfill o fallback oltre circa 20 righe, niente nuove dipendenze, niente CDN.
+- Contenuti e navigazione funzionano negli ultimi Safari e Firefox e senza JavaScript.
+- Mai RUM, beacon o analytics, anche se una guida lo consiglia: valgono le regole privacy.
+- GitHub Pages non permette header HTTP: equivalenti `<meta>` solo dove la specifica li ammette (CSP sì, `frame-ancestors` no).
 
 ## Design
 
@@ -102,11 +116,11 @@ Skill di progetto (scritte per questo sito):
 - `site-content` – aggiornare contenuti da CV/LinkedIn (esperienze, pubblicazioni, talk).
 - `scholar-sync` – aggiungere le pubblicazioni nuove dal profilo Google Scholar, verificate alla fonte
   (`scripts/scholar_diff.py` trova quelle mancanti; `scripts/scholar_ignore.json` elenca i duplicati gestiti).
+- `modern-web-guidance` – copia fissata (Apache-2.0) delle guide «Modern Web Guidance» di Google Chrome: si leggono i file in `guides/`, mai la CLI `npx`. Le regole di questo file hanno la precedenza.
 
-Skill installate da GitHub (vedi `skills-lock.json`): `frontend-design`, `impeccable`, `design-taste-frontend`, `ui-ux-pro-max`,
-`web-design-guidelines`, `writing-guidelines`, `emil-design-eng`, `animate`, `review-animations`, `animation-performance`, `mobile-native`,
-`accessibility`, `best-practices`, `core-web-vitals`, `performance`, `seo`, `web-quality-audit`, `webapp-testing`.
-Quando ne usi una, le regole di questo file hanno la precedenza (es. `design-taste-frontend` suggerisce foto stock: qui no).
+Nessuna skill di terze parti installata nel repo (le 18 installate all'inizio sono state rimosse il 2026-11-28
+perché quasi mai usate). Se ne serve una, valuta prima se basta `modern-web-guidance`; le regole di questo file
+hanno comunque la precedenza.
 
 MCP in `.mcp.json`: `playwright` (navigare e testare il sito) e `chrome-devtools` (performance, rete, Lighthouse).
 

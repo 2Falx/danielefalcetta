@@ -46,13 +46,13 @@ export const now = {
     {
       title: { en: 'Generative AI and enterprise search', it: 'Generative AI ed enterprise search' },
       body: {
-        en: 'RAG assistants and hybrid search over banking documents, with answers traceable to their source.',
-        it: 'Assistenti RAG e ricerca ibrida su documenti bancari, con risposte riconducibili alla fonte.',
+        en: 'RAG assistants and hybrid search over banking documentation, with answers traceable to their source.',
+        it: 'Assistenti RAG e ricerca ibrida sulla documentazione bancaria, con risposte riconducibili alla fonte.',
       },
       tags: [{ name: 'RAG' }, { name: 'FastAPI', logo: 'fastapi' }, { name: 'Gemini', logo: 'googlegemini' }, { name: 'Azure OpenAI', logo: 'openai' }],
     },
     {
-      title: { en: 'Documents and computer vision', it: 'Documenti e computer vision' },
+      title: { en: 'Document intelligence and computer vision', it: 'Document intelligence e computer vision' },
       body: {
         en: 'OCR and transcription pipelines for documents and calls, and vehicle repair cost estimates, so insurance claims are opened without manual entry.',
         it: 'Pipeline di OCR e trascrizione per documenti e telefonate, oltre alla stima dei costi di riparazione dei veicoli, per aprire i sinistri senza inserimento manuale.',
@@ -62,7 +62,7 @@ export const now = {
     {
       title: { en: 'Production and MLOps', it: 'Messa in produzione e MLOps' },
       body: {
-        en: 'Real-time and batch pipelines on Azure and Google Cloud, with CI/CD, evaluation sets and guardrails.',
+        en: 'Real-time and batch pipelines on Azure and Google Cloud, with CI/CD, evaluation datasets and guardrails.',
         it: 'Pipeline real-time e batch su Azure e Google Cloud, con CI/CD, dataset di valutazione e guardrail.',
       },
       tags: [{ name: 'Azure ML', logo: 'azure' }, { name: 'Cloud Run', logo: 'googlecloud' }, { name: 'MLflow', logo: 'mlflow' }, { name: 'Terraform', logo: 'terraform' }],

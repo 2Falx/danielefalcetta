@@ -41,6 +41,12 @@
   --gutter: clamp(1.25rem, 0.5rem + 3.5vw, 3rem);
   --radius: 12px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /*
+   * Damped spring (damping ratio 0.75, peak overshoot 2.8%). Only where the
+   * visitor touches something: button press, disclosure chevron, seminar fan,
+   * cover-to-dialog morph. Never on reveals or opacity.
+   */
+  --spring-soft: linear(0, 0.008 1.5%, 0.029 3%, 0.06 4.5%, 0.108 6.2%, 0.206 9.2%, 0.561 19%, 0.663 22.2%, 0.746 25.2%, 0.816 28.2%, 0.873 31.2%, 0.919 34.2%, 0.958 37.5%, 0.986 40.8%, 1.007 44.5%, 1.021 48.5%, 1.027 53%, 1);
 }
 
 :root[data-theme='dark'] {
@@ -100,6 +106,8 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  /* Long unbroken strings (email addresses) wrap instead of overflowing at large text sizes. */
+  overflow-wrap: break-word;
   background: var(--plate);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -176,15 +184,14 @@ h3 {
   line-height: 1.3;
 }
 
-p,
-li {
+p {
   text-wrap: pretty;
 }
 
 a {
   color: inherit;
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--vein) 45%, transparent);
+  text-decoration-color: color-mix(in oklab, var(--vein) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   transition: text-decoration-color 160ms ease, color 160ms ease;
@@ -319,8 +326,7 @@ strong {
   user-select: none;
   transition:
     border-color 160ms ease,
-    background-color 160ms ease,
-    transform 160ms var(--ease-out);
+    background-color 160ms ease;
 }
 
 .button svg {
@@ -341,12 +347,21 @@ strong {
   }
 
   .button--primary:hover {
-    background: color-mix(in srgb, var(--ink) 88%, var(--artery));
+    background: color-mix(in oklab, var(--ink) 88%, var(--artery));
   }
 }
 
-.button:active {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      transform 240ms var(--spring-soft);
+  }
+
+  .button:active {
+    transform: scale(0.97);
+  }
 }
 
 /* Lists with a year column, used by publications, talks, experience */
@@ -420,22 +435,18 @@ strong {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+/*
+ * Reduced motion: there is no global reset (modern-web-guidance: motion).
+ * Every animation and every non-colour transition is opted in under
+ * @media (prefers-reduced-motion: no-preference); check_site.py enforces it.
+ */
 
 /*
  * Scroll-driven reveals (CSS only, progressive enhancement). Browsers without
  * animation-timeline simply show the content. Each variant has its own motion
  * so sections do not all enter the same way.
  */
-@supports (animation-timeline: view()) {
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal {
       animation: reveal-up linear both;
@@ -469,6 +480,46 @@ strong {
     .reveal-stagger > *:nth-child(3) {
       animation-range: entry 16% entry 86%;
     }
+
+    /*
+     * Header scenes recede as they scroll away: the scene (drawing, caption,
+     * pause button) drifts down, only the drawing fades. The drift moves `top`,
+     * not a transform: any transform animation above the embedding SVG, which
+     * the scene redraws every frame, made Chromium re-raster it at about 20x
+     * the cost (blank frames, 20 fps). The timeline is declared on the wrapper,
+     * which never moves, so the drift cannot feed back into it.
+     */
+    .recede {
+      view-timeline: --recede;
+    }
+
+    .recede > .scene {
+      animation: recede-drift linear both;
+      animation-timeline: --recede;
+      animation-range: exit;
+    }
+
+    .recede :is(.emb__stage, .willis__stage) {
+      animation: recede-fade linear both;
+      animation-timeline: --recede;
+      animation-range: exit;
+    }
+  }
+}
+
+/* Drifts down while the page scrolls up, so the scene moves slower than the text (.scene is position: relative). */
+@keyframes recede-drift {
+  from {
+    top: 0;
+  }
+  to {
+    top: var(--recede-drift, 3rem);
+  }
+}
+
+@keyframes recede-fade {
+  to {
+    opacity: 0.5;
   }
 }
 
@@ -501,6 +552,67 @@ strong {
   from {
     transform: scaleX(0);
   }
+}
+
+/*
+ * Skill chips: brand colour on hover (mouse) or tap (touch, [data-lit] set by
+ * src/scripts/chips.ts). The colours come per chip and theme from
+ * src/lib/brand.ts (>= 4.5:1 text, >= 3:1 logo). Colour only, so no motion gate.
+ */
+.tech-chip[data-brand] {
+  --lit-text: var(--lit-text-l);
+  --lit-logo: var(--lit-logo-l);
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+:root[data-theme='dark'] .tech-chip[data-brand] {
+  --lit-text: var(--lit-text-d);
+  --lit-logo: var(--lit-logo-d);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tech-chip[data-brand] {
+    --lit-text: var(--lit-text-d);
+    --lit-logo: var(--lit-logo-d);
+  }
+}
+
+/* Prefixed with :root [data-chips] to beat the scoped chip colours (the filled first group included). */
+@media (hover: hover) {
+  :root [data-chips] > .tech-chip[data-brand]:hover {
+    color: var(--lit-text);
+  }
+
+  :root [data-chips] > .tech-chip[data-brand]:hover > .tech-logo {
+    background-color: var(--lit-logo);
+  }
+}
+
+:root [data-chips] > .tech-chip[data-brand][data-lit] {
+  color: var(--lit-text);
+}
+
+:root [data-chips] > .tech-chip[data-brand][data-lit] > .tech-logo {
+  background-color: var(--lit-logo);
+}
+
+/* Filled first group: the text keeps its resting colour (about 15:1); only the logo and the border take the brand colour. */
+@media (hover: hover) {
+  :root .skills__group--lead [data-chips] > .tech-chip[data-brand]:hover {
+    color: var(--plate);
+    border-color: var(--lit-logo);
+  }
+}
+
+:root .skills__group--lead [data-chips] > .tech-chip[data-brand][data-lit] {
+  color: var(--plate);
+  border-color: var(--lit-logo);
+}
+
+[data-chips] {
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Page-load entrance used by the hero: one orchestrated sequence. */
@@ -596,8 +708,7 @@ strong {
   cursor: pointer;
   transition:
     border-color 160ms ease,
-    color 160ms ease,
-    transform 160ms var(--ease-out);
+    color 160ms ease;
 }
 
 .scene-pause[hidden] {
@@ -626,8 +737,17 @@ strong {
   }
 }
 
-.scene-pause:active {
-  transform: scale(0.94);
+@media (prefers-reduced-motion: no-preference) {
+  .scene-pause {
+    transition:
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .scene-pause:active {
+    transform: scale(0.94);
+  }
 }
 
 /*
@@ -672,12 +792,69 @@ strong {
     view-transition-name: site-header;
   }
 
+  .nav-mark {
+    view-transition-name: nav-mark;
+  }
+
   ::view-transition-old(root) {
     animation: 140ms ease-in both vt-out;
   }
 
   ::view-transition-new(root) {
     animation: 320ms var(--ease-out) 60ms both vt-in;
+  }
+
+  /* Direction follows the page order (set in Base.astro): forward enters from the right. */
+  html:active-view-transition-type(forward)::view-transition-new(root) {
+    animation-name: vt-in-right;
+  }
+
+  html:active-view-transition-type(backward)::view-transition-new(root) {
+    animation-name: vt-in-left;
+  }
+
+  /* EN/IT switch: the same page in the other language, a plain cross-fade. */
+  html:active-view-transition-type(lang)::view-transition-new(root) {
+    animation: 240ms ease-out both vt-fade-in;
+  }
+
+  /* Shared elements: the Willis graph, a project title, the nav bar. */
+  ::view-transition-group(willis),
+  ::view-transition-group(project-title) {
+    animation-duration: 480ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  ::view-transition-group(nav-mark) {
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* Different aspect ratios: fit, do not stretch. */
+  ::view-transition-old(willis),
+  ::view-transition-new(willis) {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Text snapshots: never scale the raster; move the box, cross-fade the text. */
+  ::view-transition-old(project-title),
+  ::view-transition-new(project-title) {
+    width: 100%;
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+  }
+
+  /* Named on one side only: behave like the rest of the page. */
+  ::view-transition-old(willis):only-child,
+  ::view-transition-old(project-title):only-child {
+    animation: 140ms ease-in both vt-out;
+  }
+
+  ::view-transition-new(willis):only-child,
+  ::view-transition-new(project-title):only-child {
+    animation: 320ms var(--ease-out) 60ms both vt-fade-in;
   }
 }
 
@@ -691,6 +868,26 @@ strong {
   from {
     opacity: 0;
     transform: translateY(12px);
+  }
+}
+
+@keyframes vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -721,7 +918,12 @@ strong {
   width: 1rem;
   height: 1rem;
   flex: none;
-  transition: transform 220ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure .chev {
+    transition: transform 360ms var(--spring-soft);
+  }
 }
 
 .disclosure[open] > summary .chev {

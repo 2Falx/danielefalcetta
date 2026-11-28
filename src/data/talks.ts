@@ -55,10 +55,10 @@ export const talks: Talk[] = [
     slug: 'vesselmetrics-2025',
     // VesselMetrics was the earlier name of CaravelMetrics (confirmed by Daniele).
     title: {
-      en: 'VesselMetrics (now CaravelMetrics), 3D vessel morphometry',
-      it: 'VesselMetrics (oggi CaravelMetrics), morfometria 3D dei vasi',
+      en: 'VesselMetrics, 3D vessel morphometry (now CaravelMetrics)',
+      it: 'VesselMetrics, morfometria 3D dei vasi (oggi CaravelMetrics)',
     },
-    where: { en: 'GIN Grenoble, France', it: 'GIN Grenoble, Francia' },
+    where: { en: 'Grenoble Institut Neurosciences, France', it: 'Grenoble Institut Neurosciences, Francia' },
     year: '2025',
     deck: '2PACX-1vSGJuSTOjUmQ2TEBkeQ14UMcfGJwIqfFJxMqTaW5mztRjUqtDRMLG5fqsw7yxnZMDoO1uaT87Kfx6Wo',
   },

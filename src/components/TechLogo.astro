@@ -1,11 +1,13 @@
 ---
 /**
  * Framework / tool logo drawn like the organisation logos (Logo.astro): a
- * single-colour silhouette (CSS mask filled with currentColor) that takes the
- * brand colour when the surrounding chip is hovered. Decorative: the chip
- * text names the tool, so the logo is aria-hidden.
+ * single-colour silhouette (CSS mask filled with currentColor). On hover
+ * (mouse) or tap (touch) the chip lights up in the tool's brand colour, made
+ * readable per chip and theme in src/lib/brand.ts (rules in global.css, tap
+ * script in src/scripts/chips.ts). Decorative: the chip text names the tool,
+ * so the logo is aria-hidden.
  *
- * Sources: Simple Icons (CC0; colours in simple-icons.json), Azure and OpenAI
+ * Sources: Simple Icons (CC0; metadata in simple-icons.json), Azure and OpenAI
  * marks from Wikimedia Commons. Only tools listed in the CV are shown (see
  * CLAUDE.md). Trademarks belong to their owners.
  */
@@ -36,26 +38,9 @@ if (name === 'openai') {
 const vb = raw.match(/viewBox="([^"]+)"/)?.[1].split(/[\s,]+/).map(Number) ?? [0, 0, 24, 24];
 const ratio = vb[2] / vb[3];
 
-const brands: Record<string, string | undefined> = {
-  ...Object.fromEntries(Object.entries(meta).map(([k, v]) => [k, v.hex])),
-  azure: '#0078D4',
-  openai: undefined,
-};
-const brand = brands[name];
-
-// Very dark brand colours (NumPy, pandas) would vanish on the dark theme.
-const luminance = (hex: string) => {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const [r, g, b] = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const brandDark = brand && luminance(brand) >= 0.05 ? brand : 'currentColor';
-
 const uri = `data:image/svg+xml,${encodeURIComponent(raw)}`;
 const style = [
   `--mask:url("${uri}")`,
-  `--brand:${brand ?? 'currentColor'}`,
-  `--brand-dark:${brandDark}`,
   `height:${height}rem`,
   `width:${(height * ratio).toFixed(3)}rem`,
 ].join(';');
@@ -70,22 +55,8 @@ const style = [
     background-color: currentColor;
     -webkit-mask: var(--mask) center / contain no-repeat;
     mask: var(--mask) center / contain no-repeat;
-    transition: background-color 220ms ease;
-  }
-
-  @media (hover: hover) {
-    :global(.tech-chip:hover) > .tech-logo {
-      background-color: var(--brand);
-    }
-
-    :global(:root[data-theme='dark'] .tech-chip:hover) > .tech-logo {
-      background-color: var(--brand-dark);
-    }
-  }
-
-  @media (hover: hover) and (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light']) .tech-chip:hover) > .tech-logo {
-      background-color: var(--brand-dark);
-    }
+    /* Keep the silhouette in Windows High Contrast: the mask needs a fill. */
+    forced-color-adjust: none;
+    transition: background-color 160ms ease;
   }
 </style>

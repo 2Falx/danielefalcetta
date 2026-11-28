@@ -6,6 +6,7 @@ import EmbeddingHero from '../components/EmbeddingHero.astro';
 import Icon from '../components/Icon.astro';
 import Logo, { type LogoName } from '../components/Logo.astro';
 import TechLogo from '../components/TechLogo.astro';
+import { chipBrandStyle } from '../lib/brand';
 import { type Lang, asset, enIfSame, pick, route, t } from '../i18n/ui';
 import { now, person, tagline } from '../data/profile';
 import { projects, slug } from '../data/research';
@@ -31,7 +32,7 @@ const copy = {
   affiliations: { en: 'Worked and studied at', it: 'Dove ho lavorato e studiato' },
   selected: { en: 'From my PhD', it: 'Dal dottorato' },
   allResearch: { en: 'All projects and publications', it: 'Tutti i progetti e le pubblicazioni' },
-  contactTitle: { en: 'Let’s talk', it: 'Parliamone' },
+  contactTitle: { en: 'Contact', it: 'Contatti' },
   portraitAlt: {
     en: 'Daniele Falcetta smiling with arms crossed, in a brown suit jacket and white T-shirt, in front of concrete steps.',
     it: 'Daniele Falcetta sorridente a braccia conserte, con giacca marrone e maglietta bianca, davanti a una scalinata di cemento.',
@@ -40,7 +41,7 @@ const copy = {
 ---
 
 <Base lang={lang}>
-  <section class="hero">
+  <section id="page-head" class="hero">
     <div class="wrap hero__grid">
       <div class="hero__text">
         <h1 class="hero__name">
@@ -58,13 +59,9 @@ const copy = {
             <Icon name="linkedin" class="icon" />
             LinkedIn
           </a>
-          <a class="button" href={`mailto:${person.email}`}>
-            <Icon name="mail" class="icon" />
-            {t(lang, 'cta.email')}
-          </a>
         </div>
       </div>
-      <div class="hero__figure">
+      <div class="hero__figure recede">
         <EmbeddingHero lang={lang} />
       </div>
       <div class="affiliations enter" style="--d:5">
@@ -128,9 +125,9 @@ const copy = {
               </svg>
               <h3>{pick(a.title, lang)}</h3>
               <p>{pick(a.body, lang)}</p>
-              <ul class="chips" aria-label={t(lang, 'tools')}>
+              <ul class="chips" aria-label={t(lang, 'tools')} data-chips>
                 {a.tags.map((tag) => (
-                  <li class="tech-chip">
+                  <li class="tech-chip" style={chipBrandStyle(tag.logo, 'plain')} data-brand={chipBrandStyle(tag.logo, 'plain') ? '' : undefined}>
                     {tag.logo && <TechLogo name={tag.logo} height={0.95} />}
                     {pick(tag.name, lang)}
                   </li>
@@ -152,7 +149,7 @@ const copy = {
             selected.map((p) => (
               <li>
                 <span class="phd__venue num">{p.venue}</span>
-                <a class="list-link phd__title" href={`${route(lang, 'research')}#${slug(p)}`}>
+                <a class="list-link phd__title" href={`${route(lang, 'research')}#${slug(p)}`} data-morph-title>
                   {pick(p.title, lang)}
                 </a>
               </li>
@@ -202,6 +199,10 @@ const copy = {
     </div>
   </section>
 </Base>
+
+<script>
+  import '../scripts/chips';
+</script>
 
 <style>
   .hero {
@@ -293,6 +294,7 @@ const copy = {
   /* What I work on now */
   .now__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-m);
@@ -353,7 +355,7 @@ const copy = {
 
   .glyph .g-doc {
     fill: none;
-    stroke: color-mix(in srgb, var(--vein) 70%, var(--plate));
+    stroke: color-mix(in oklab, var(--vein) 70%, var(--plate));
     stroke-width: 7;
     stroke-linecap: round;
   }
@@ -372,7 +374,7 @@ const copy = {
   }
 
   .glyph .g-field {
-    fill: color-mix(in srgb, var(--vein) 18%, transparent);
+    fill: color-mix(in oklab, var(--vein) 18%, transparent);
     stroke: var(--vein);
     stroke-width: 1.5;
   }
@@ -508,8 +510,8 @@ const copy = {
     gap: 0.35rem;
     padding: 0.15rem 0.6rem;
     border: 1px solid var(--rule);
-    border-radius: 999px;
-    font-size: 0.8125rem;
+    border-radius: 6px;
+    font-size: 0.78125rem;
     color: var(--graphite);
   }
 
@@ -656,6 +658,11 @@ const copy = {
       margin-top: var(--space-l);
     }
 
+    /* The receding scene must not reach the logo row below it (gap: --space-l). */
+    .hero__figure {
+      --recede-drift: 1.5rem;
+    }
+
     /* From my PhD: list first, then the figure. */
     .phd__grid {
       grid-template-columns: minmax(0, 1fr);
@@ -687,11 +694,17 @@ const copy = {
       justify-content: center;
     }
 
+    /* Columns may shrink below the logo width (large OS text): the logos scale down. */
     .affiliations ul {
       display: grid;
-      grid-template-columns: repeat(3, max-content);
+      grid-template-columns: repeat(3, minmax(0, max-content));
       justify-content: space-between;
       column-gap: var(--space-l);
+    }
+
+    .affiliations a,
+    .affiliations :global(.logo) {
+      max-width: 100%;
     }
   }
 

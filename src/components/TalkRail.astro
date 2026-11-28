@@ -187,8 +187,8 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-  // Rail: prev/next buttons on fine pointers, disabled at the ends; the edge
-  // fade is dropped once the end is reached.
+  // Rail: prev/next buttons on fine pointers, disabled at the ends. The edge
+  // fades are pure CSS (scroll-driven), see the styles.
   document.querySelectorAll<HTMLElement>('[data-talks="rail"]').forEach((root) => {
     const list = root.querySelector<HTMLElement>('.talks__list')!;
     const nav = root.querySelector<HTMLElement>('[data-rail-nav]');
@@ -197,7 +197,6 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
       const max = list.scrollWidth - list.clientWidth - 2;
       arrows[0].disabled = list.scrollLeft <= 2;
       arrows[1].disabled = list.scrollLeft >= max;
-      list.toggleAttribute('data-at-end', list.scrollLeft >= max);
     };
     if (nav && fine.matches) nav.hidden = false;
     arrows.forEach((b) =>
@@ -260,14 +259,55 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     overscroll-behavior-x: contain;
     margin-inline: calc(-1 * var(--gutter));
     padding: var(--space-xs) var(--gutter) var(--space-m);
-    scrollbar-width: thin;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 4rem), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 4rem), transparent);
+    scrollbar-color: color-mix(in oklab, var(--graphite) 70%, transparent) transparent;
   }
 
-  .talks--rail .talks__list[data-at-end] {
-    -webkit-mask-image: none;
-    mask-image: none;
+  /*
+   * "More this way" hints: each end fades only once there is content beyond
+   * it, driven by the rail's own scroll position (no JS). The band equals the
+   * gutter, which is also the snap padding, so a snapped or focused card never
+   * sits inside a fade. Without scroll-driven animations: no fades (the
+   * scrollbar and the arrows remain).
+   */
+  @property --fade-start {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --fade-end {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @supports ((animation-timeline: scroll()) and (animation-range: entry)) {
+    .talks--rail .talks__list {
+      --fade-size: var(--gutter);
+      mask:
+        linear-gradient(#000, #000) no-clip subtract,
+        linear-gradient(to right, #000, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, #000) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+      animation:
+        rail-fade-start linear both,
+        rail-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range:
+        0 var(--fade-size),
+        calc(100% - var(--fade-size)) 100%;
+    }
+  }
+
+  @keyframes rail-fade-start {
+    to {
+      --fade-start: var(--fade-size);
+    }
+  }
+
+  @keyframes rail-fade-end {
+    from {
+      --fade-end: var(--fade-size);
+    }
   }
 
   .talks--rail .talk {
@@ -296,9 +336,7 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
-    transition:
-      border-color 160ms ease,
-      opacity 160ms ease;
+    transition: border-color 160ms ease;
   }
 
   .talks__arrow svg {
@@ -343,15 +381,6 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     gap: var(--space-s);
     height: 100%;
     transform-origin: center;
-    transition: transform 300ms var(--ease-out);
-  }
-
-  .talk__card.is-tilting {
-    transition: none;
-  }
-
-  .talk__card:active {
-    transform: scale(0.98);
   }
 
   .talk__plate {
@@ -374,7 +403,6 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     border-radius: var(--radius);
     box-shadow: 0 18px 40px -18px rgb(19 33 60 / 0.45);
     opacity: 0;
-    transition: opacity 300ms var(--ease-out);
     pointer-events: none;
   }
 
@@ -415,7 +443,6 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     box-shadow: 0 8px 20px -12px rgb(19 33 60 / 0.45);
     transform-origin: 50% 130%;
     transform: translateX(calc(var(--n) * 14%)) rotate(calc(var(--n) * 5deg));
-    transition: transform 320ms var(--ease-out);
   }
 
   .talk__plate--stack > :nth-child(2) {
@@ -458,7 +485,7 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
   }
 
   .talk__sketch-title {
-    stroke: color-mix(in srgb, var(--graphite) 55%, transparent);
+    stroke: color-mix(in oklab, var(--graphite) 55%, transparent);
     stroke-width: 6;
   }
 
@@ -468,19 +495,19 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
   }
 
   .talk__sketch-text {
-    stroke: color-mix(in srgb, var(--graphite) 30%, transparent);
+    stroke: color-mix(in oklab, var(--graphite) 30%, transparent);
     stroke-width: 3;
   }
 
   /* Dark theme: plain sheets need a firmer edge to stand off the background. */
   :global(:root[data-theme='dark']) .talk__sheet--plain {
-    border-color: color-mix(in srgb, var(--graphite) 35%, transparent);
+    border-color: color-mix(in oklab, var(--graphite) 35%, transparent);
     box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.7);
   }
 
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .talk__sheet--plain {
-      border-color: color-mix(in srgb, var(--graphite) 35%, transparent);
+      border-color: color-mix(in oklab, var(--graphite) 35%, transparent);
       box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.7);
     }
   }
@@ -500,7 +527,6 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     z-index: 2;
     background: rgb(11 15 23 / 0.18);
     opacity: 0;
-    transition: opacity 200ms ease;
     pointer-events: none;
   }
 
@@ -590,9 +616,7 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     font-weight: 600;
     font-size: var(--step--1);
     cursor: pointer;
-    transition:
-      border-color 160ms ease,
-      transform 160ms var(--ease-out);
+    transition: border-color 160ms ease;
   }
 
   .talk__preview svg {
@@ -614,9 +638,6 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
     display: none;
   }
 
-  .talk__preview:active {
-    transform: scale(0.97);
-  }
 
   .talk__more {
     position: relative;
@@ -676,6 +697,75 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
   @keyframes talk-failsafe {
     to {
       opacity: 1;
+    }
+  }
+
+  /* Rail: covers ease to 95% as they enter or leave the visible strip. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .talks--rail .talk__card {
+        animation:
+          rail-card-in linear both,
+          rail-card-out linear both;
+        animation-timeline: view(inline), view(inline);
+        animation-range: entry, exit;
+      }
+    }
+  }
+
+  @keyframes rail-card-in {
+    from {
+      scale: 0.95;
+    }
+  }
+
+  @keyframes rail-card-out {
+    to {
+      scale: 0.95;
+    }
+  }
+
+  /* All non-colour motion of the cards, opted in (no global reduced-motion reset). */
+  @media (prefers-reduced-motion: no-preference) {
+    .talks__arrow {
+      transition:
+        border-color 160ms ease,
+        opacity 160ms ease;
+    }
+
+    .talk__card {
+      transition: transform 300ms var(--ease-out);
+    }
+
+    .talk__card.is-tilting {
+      transition: none;
+    }
+
+    .talk__card:active {
+      transform: scale(0.98);
+    }
+
+    .talk__card::before {
+      transition: opacity 300ms var(--ease-out);
+    }
+
+    .talk__plate--stack :global(.talk__sheet),
+    .talk__sheet--plain {
+      transition: transform 480ms var(--spring-soft);
+    }
+
+    .talk__plate::after {
+      transition: opacity 200ms ease;
+    }
+
+    .talk__preview {
+      transition:
+        border-color 160ms ease,
+        transform 160ms var(--ease-out);
+    }
+
+    .talk__preview:active {
+      transform: scale(0.97);
     }
   }
 </style>

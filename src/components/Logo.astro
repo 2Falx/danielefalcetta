@@ -56,6 +56,8 @@ const h = height * (logo.scale ?? 1);
     background-color: currentColor;
     -webkit-mask: var(--mask) center / contain no-repeat;
     mask: var(--mask) center / contain no-repeat;
+    /* Keep the silhouette in Windows High Contrast: the mask needs a fill. */
+    forced-color-adjust: none;
     transition: background-color 220ms ease;
   }
 

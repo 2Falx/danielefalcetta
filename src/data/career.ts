@@ -40,18 +40,14 @@ export const vessel: Stop[] = [
     when: { en: '2026–present', it: '2026–oggi' },
     logos: ['accenture'],
     open: true,
-    summary: {
-      en: 'Enterprise AI solutions for banking and insurance, from requirements to production.',
-      it: 'Soluzioni AI enterprise per banche e assicurazioni, dai requisiti alla produzione.',
-    },
     points: [
       {
         en: 'RAG assistants and hybrid search over banking documentation',
         it: 'Assistenti RAG e ricerca ibrida sulla documentazione bancaria',
       },
       {
-        en: 'OCR, document and call processing, signature detection, vehicle repair cost estimation',
-        it: 'OCR, analisi di documenti e telefonate, rilevamento delle firme, stima dei costi di riparazione dei veicoli',
+        en: 'OCR, document and call processing, signature detection and vehicle repair cost estimation for insurance claims',
+        it: 'OCR, analisi di documenti e telefonate, rilevamento delle firme e stima dei costi di riparazione dei veicoli per i sinistri assicurativi',
       },
       {
         en: 'Production on Azure and Google Cloud: real-time and batch, CI/CD',

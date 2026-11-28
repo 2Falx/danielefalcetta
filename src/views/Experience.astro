@@ -7,6 +7,7 @@ import VesselStop from '../components/VesselStop.astro';
 import { type Lang, asset, enIfSame, pick, t } from '../i18n/ui';
 import { allStops, awards, vessel } from '../data/career';
 import { person, skills } from '../data/profile';
+import { chipBrandStyle } from '../lib/brand';
 
 interface Props {
   lang: Lang;
@@ -17,12 +18,12 @@ const { lang } = Astro.props;
 const copy = {
   title: { en: 'Experience', it: 'Esperienza' },
   description: {
-    en: 'AI Decision Science Consultant at Accenture since 2026. Before that: PhD at Sorbonne Université & EURECOM, AI internship at SAP Labs.',
-    it: 'AI Decision Science Consultant in Accenture dal 2026. Prima: dottorato alla Sorbonne Université e a EURECOM, stage AI in SAP Labs.',
+    en: 'AI Decision Science Consultant at Accenture since 2026, after a PhD at Sorbonne Université & EURECOM and an AI internship at SAP Labs.',
+    it: 'AI Decision Science Consultant in Accenture dal 2026, dopo un dottorato alla Sorbonne Université e a EURECOM, e uno stage AI in SAP Labs.',
   },
   lead: {
-    en: 'Enterprise AI at Accenture, after a PhD in deep learning. The CV is in English and Italian.',
-    it: 'AI enterprise in Accenture, dopo un dottorato in deep learning. Il CV è in inglese e in italiano.',
+    en: 'The CV is in English and Italian.',
+    it: 'Il CV è in inglese e in italiano.',
   },
   vessel: { en: 'Work and education', it: 'Lavoro e formazione' },
   work: { en: 'Work', it: 'Lavoro' },
@@ -35,7 +36,7 @@ const marks = allStops();
 ---
 
 <Base lang={lang} title={pick(copy.title, lang)} description={pick(copy.description, lang)}>
-  <header class="wrap page-head">
+  <header id="page-head" class="wrap page-head">
     <h1>{pick(copy.title, lang)}</h1>
     <p>{pick(copy.lead, lang)}</p>
     <div class="actions head-actions">
@@ -90,13 +91,16 @@ const marks = allStops();
             <div class:list={['skills__group', { 'skills__group--lead': gi === 0 }]}>
               <dt>{pick(g.group, lang)}</dt>
               <dd>
-                <ul class="tech-chips reveal-kids" data-reveal role="list">
-                  {g.items.map((it, i) => (
-                    <li class="tech-chip" style={`--i:${i}`}>
+                <ul class="tech-chips reveal-kids" data-reveal data-chips role="list">
+                  {g.items.map((it, i) => {
+                    const brand = chipBrandStyle(it.logo, gi === 0 ? 'lead' : 'outline');
+                    return (
+                    <li class="tech-chip" style={`--i:${i}${brand ? `;${brand}` : ''}`} data-brand={brand ? '' : undefined}>
                       {it.logo && <TechLogo name={it.logo} height={1} />}
                       {pick(it.name, lang)}
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </dd>
             </div>
@@ -125,6 +129,10 @@ const marks = allStops();
     </div>
   </section>
 </Base>
+
+<script>
+  import '../scripts/chips';
+</script>
 
 <script>
   // Sticky organisation mark (wide screens): shows the logo and years of the
@@ -227,7 +235,7 @@ const marks = allStops();
     transform-origin: top;
   }
 
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @media (prefers-reduced-motion: no-preference) {
       .vessel::after {
         animation: fill-vessel linear both;
@@ -259,20 +267,29 @@ const marks = allStops();
     display: grid;
     align-content: start;
     gap: var(--space-m);
-    color: color-mix(in srgb, var(--graphite) 45%, transparent);
+    color: color-mix(in oklab, var(--graphite) 45%, transparent);
     opacity: 0;
     transform: translateY(12px);
-    transition:
-      opacity 200ms ease-in,
-      transform 200ms ease-in;
   }
 
   .mark.is-current {
     opacity: 1;
     transform: none;
-    transition:
-      opacity 420ms var(--ease-out),
-      transform 420ms var(--ease-out);
+  }
+
+  /* Cross-fade only when motion is allowed; otherwise the logo swaps instantly. */
+  @media (prefers-reduced-motion: no-preference) {
+    .mark {
+      transition:
+        opacity 200ms ease-in,
+        transform 200ms ease-in;
+    }
+
+    .mark.is-current {
+      transition:
+        opacity 420ms var(--ease-out),
+        transform 420ms var(--ease-out);
+    }
   }
 
   .mark__logos {
@@ -353,10 +370,10 @@ const marks = allStops();
     min-height: 30px;
     padding: 0.1rem 0.75rem;
     border: 1px solid var(--rule);
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--surface);
     color: var(--ink);
-    font-size: var(--step--1);
+    font-size: 0.8125rem;
     line-height: 1.3;
   }
 

@@ -7,6 +7,9 @@ scheme (light, dark) it:
   * records requests to third-party hosts (should be none before a click)
   * checks for horizontal overflow (content wider than the viewport)
   * runs axe-core (WCAG 2.2 A/AA rules) and lists violations
+  * with reduced motion (default run), lists CSS rules that animate or
+    transition anything other than colour outside
+    @media (prefers-reduced-motion: no-preference) (there is no global reset)
   * on mobile, checks that every visible link, button and summary is at least
     44px tall (CLAUDE.md touch-target rule; inline links in running text are
     exempt, as in WCAG 2.5.8)
@@ -59,6 +62,77 @@ SETTLE_JS = """async () => {
   document.getAnimations()
     .filter((a) => a.timeline && !(a.timeline instanceof DocumentTimeline))
     .forEach((a) => a.cancel());
+}"""
+
+# Reduced motion (modern-web-guidance: motion): with no global reset, every
+# animation and every non-colour transition must be opted in under
+# @media (prefers-reduced-motion: no-preference). Walk the same-origin CSSOM
+# and list the rules that animate anything else outside such a block.
+MOTION_OUTSIDE_JS = r"""() => {
+  const colour = /^(color|background-color|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-color|outline-color|text-decoration-color|fill|stroke|caret-color|column-rule-color|accent-color)$/;
+  const out = new Set();
+  const walk = (rules, gated) => {
+    for (const r of rules) {
+      if (r.type === CSSRule.MEDIA_RULE) {
+        walk(r.cssRules, gated || /prefers-reduced-motion:\s*no-preference/.test(r.media.mediaText));
+        continue;
+      }
+      if (r.cssRules && !(r instanceof CSSStyleRule)) { walk(r.cssRules, gated); continue; }
+      if (!(r instanceof CSSStyleRule)) continue;
+      if (!gated) {
+        const st = r.style;
+        // Shorthands with var() leave the longhands empty in the CSSOM: parse the text.
+        const items = (txt) => {
+          const res = []; let depth = 0, cur = '';
+          for (const ch of txt) {
+            if (ch === '(') depth++;
+            if (ch === ')') depth--;
+            if (ch === ',' && depth === 0) { res.push(cur.trim()); cur = ''; } else cur += ch;
+          }
+          if (cur.trim()) res.push(cur.trim());
+          return res;
+        };
+        const ms = (tok) => (/ms$/.test(tok) ? parseFloat(tok) : parseFloat(tok) * 1000);
+        const isTime = (tok) => /^-?[\d.]+m?s$/.test(tok);
+        const kw = new Set(['linear', 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'step-start', 'step-end', 'infinite', 'normal', 'reverse', 'alternate', 'alternate-reverse', 'none', 'forwards', 'backwards', 'both', 'running', 'paused', 'initial']);
+        let anims = [];
+        if (st.animationName) {
+          const durs = st.animationDuration.split(',').map((d) => ms(d.trim()));
+          anims = st.animationName.split(',').map((n, i) => [n.trim(), durs[i % durs.length]]);
+        } else if (st.getPropertyValue('animation')) {
+          anims = items(st.getPropertyValue('animation')).map((it) => {
+            const toks = it.split(/\s+/);
+            const name = toks.find((t) => !isTime(t) && !kw.has(t) && !t.includes('(') && !/^[\d.]+$/.test(t)) || 'none';
+            const time = toks.find(isTime);
+            return [name, time ? ms(time) : 0];
+          });
+        }
+        anims.forEach(([name, d]) => {
+          if (name !== 'none' && d > 0) out.add(`${r.selectorText} { animation: ${name} }`);
+        });
+        let trans = [];
+        if (st.transitionProperty) {
+          const durs = (st.transitionDuration || '0s').split(',').map((d) => ms(d.trim()));
+          trans = st.transitionProperty.split(',').map((p, i) => [p.trim(), durs[i % durs.length]]);
+        } else if (st.getPropertyValue('transition')) {
+          trans = items(st.getPropertyValue('transition')).map((it) => {
+            const toks = it.split(/\s+/);
+            const time = toks.find(isTime);
+            return [isTime(toks[0]) ? 'all' : toks[0], time ? ms(time) : 0];
+          });
+        }
+        trans.forEach(([prop, d]) => {
+          if (prop === 'none' || colour.test(prop) || !(d > 0)) return;
+          out.add(`${r.selectorText} { transition: ${prop} }`);
+        });
+      }
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules, gated);
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try { walk(sheet.cssRules, false); } catch (_) {}
+  }
+  return [...out];
 }"""
 
 SMALL_TARGETS_JS = r"""() => {
@@ -135,7 +209,8 @@ def main() -> int:
                     # Compare with the configured width: on mobile, wide content makes the
                     # browser zoom out, which also widens innerWidth and would hide it.
                     overflow = page.evaluate('document.documentElement.scrollWidth') - vp['width']
-                    page.add_script_tag(content=axe_src)
+                    # Evaluated, not injected as a <script>: the built site's CSP would block an inline tag.
+                    page.evaluate(axe_src)
                     result = page.evaluate(
                         "async () => await axe.run(document, {runOnly: {type: 'tag', values: "
                         "['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})"
@@ -156,6 +231,10 @@ def main() -> int:
                     if external:
                         problems.append('third-party hosts contacted: ' + ', '.join(sorted(external)))
                     problems += violations
+                    if not args.motion:
+                        moving = page.evaluate(MOTION_OUTSIDE_JS)
+                        if moving:
+                            problems.append(f'{len(moving)} motion rule(s) outside prefers-reduced-motion: no-preference: ' + '; '.join(moving[:6]))
                     if vp_name == 'mobile':
                         small = page.evaluate(SMALL_TARGETS_JS)
                         if small:

@@ -65,8 +65,8 @@ export const projects: Project[] = [
     figure: {
       src: vesselverse,
       alt: {
-        en: 'VesselVerse workflow. Annotations from human experts and AI models are stored in a versioned database and combined with STAPLE; an annotator corrects them in the VesselVerse framework, a validator accepts or rejects the change, and accepted refinements become a new version.',
-        it: 'Flusso di lavoro di VesselVerse. Le annotazioni di esperti e modelli AI sono archiviate in un database versionato e combinate con STAPLE; un annotatore le corregge nel framework VesselVerse, un validatore accetta o rifiuta la modifica e le correzioni accettate diventano una nuova versione.',
+        en: 'VesselVerse workflow. Annotations from human experts and AI models are stored in a versioned database and combined with STAPLE. An annotator corrects them in the VesselVerse framework, a validator accepts or rejects the change, and accepted refinements become a new version.',
+        it: 'Flusso di lavoro di VesselVerse. Le annotazioni di esperti e modelli AI sono archiviate in un database versionato e combinate con STAPLE. Un annotatore le corregge nel framework VesselVerse, un validatore accetta o rifiuta la modifica e le correzioni accettate diventano una nuova versione.',
       },
     },
     links: [
@@ -88,8 +88,8 @@ export const projects: Project[] = [
     figure: {
       src: oneShot,
       alt: {
-        en: 'One-shot active learning pipeline. A LISTA encoder maps binary vessel annotations to sparse latent vectors over a learned dictionary; K-means on these vectors gives labels used to train a weight-sharing encoder on MRI brain patches; its embeddings are shown as a t-SNE plot.',
-        it: 'Pipeline di active learning one-shot. Un encoder LISTA trasforma le annotazioni binarie dei vasi in vettori latenti sparsi su un dizionario appreso; il K-means su questi vettori fornisce etichette per addestrare un encoder a pesi condivisi sulle patch MRI del cervello; i suoi embedding sono mostrati in un grafico t-SNE.',
+        en: 'One-shot active learning pipeline. A LISTA encoder maps binary vessel annotations to sparse latent vectors over a learned dictionary. K-means on these vectors gives labels, which train a weight-sharing encoder on MRI brain patches. A t-SNE plot shows the encoder’s embeddings.',
+        it: 'Pipeline di active learning one-shot. Un encoder LISTA trasforma le annotazioni binarie dei vasi in vettori latenti sparsi su un dizionario appreso. Il K-means su questi vettori fornisce etichette con cui si addestra un encoder a pesi condivisi sulle patch MRI del cervello. Un grafico t-SNE mostra gli embedding dell’encoder.',
       },
     },
     links: [
@@ -128,8 +128,8 @@ export const projects: Project[] = [
     venue: 'MICCAI 2023',
     year: '2023',
     summary: {
-      en: 'A benchmark for topology-aware anatomical segmentation of the Circle of Willis on CTA and MRA, the structure drawn at the top of this page.',
-      it: 'Un benchmark per la segmentazione anatomica, attenta alla topologia, del circolo di Willis (la struttura disegnata in cima a questa pagina) su CTA e MRA.',
+      en: 'A benchmark for topology-aware anatomical segmentation of the Circle of Willis on CT and MR angiography, the structure drawn at the top of this page.',
+      it: 'Un benchmark per la segmentazione anatomica, attenta alla topologia, del circolo di Willis (la struttura disegnata in cima a questa pagina) su angio-TC e angio-RM.',
     },
     links: [
       { label: paper, href: 'https://doi.org/10.1056/AIdbp2500994' },
