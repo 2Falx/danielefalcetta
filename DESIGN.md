@@ -79,8 +79,20 @@ timeline (sempre con legenda: il colore non è mai l'unico segnale).
   manca, tre fogli semplici con il titolo. Le copertine bianche sono leggermente attenuate nel tema scuro.
 - `.disclosure` (in `global.css`): il `<details>` condiviso da Esperienza e card di gruppo (summary 44px, freccia,
   apertura animata in Chromium).
-- Dialog di anteprima delle slide (solo pagina Interventi): copertina locale, "Apri su Google Slides" come azione
-  principale, avviso privacy subito sopra "Carica le slide da Google", stato di caricamento e alternativa dopo 8 secondi.
+- Dialog di anteprima delle slide (`DeckDialog.astro`, in Interventi e in Ricerca): copertina locale, "Apri su Google
+  Slides" come azione principale, avviso privacy subito sopra "Carica le slide da Google", stato di caricamento e
+  alternativa dopo 8 secondi. Su desktop (JavaScript, `hover: hover` e `pointer: fine`, come l'inclinazione) un clic
+  semplice o Invio su una card con un solo deck apre l'anteprima; Ctrl/Cmd/Maiusc/Alt-clic e clic centrale aprono Google
+  Slides in una nuova scheda come prima. Lì il link ha `aria-haspopup="dialog"` e niente "(si apre in una nuova scheda)";
+  il pulsante "Anteprima" di Interventi è nascosto perché ridondante. Su touch e senza JavaScript la card apre Google
+  Slides in una nuova scheda; in Interventi, su touch, resta il pulsante "Anteprima". In Ricerca nessun pulsante.
+- Citazioni (`CitationCount.astro`, solo nella testata di Ricerca, sotto il lead): una frase, "179 citations on Google
+  Scholar, as of 30 November 2026" / "179 citazioni su Google Scholar, al 30 novembre 2026". Il numero è Source Serif 600
+  a `--step-3`, inchiostro, cifre allineate e tabellari (`lining-nums tabular-nums`); il resto è `--step-0` grafite, con
+  "Google Scholar" come link al profilo e la data (`<time>`) che resta intera: va a capo tutta insieme, e si spezza solo
+  se non entra nella colonna. In italiano "all’1", "all’8", "all’11", altrimenti "al". Il numero non è un link. Niente riquadro,
+  icona, "+", frecce, indice h o barre per anno; mai "aggiornato" o "live": la data è quella dell'ultima lettura riuscita.
+  Se manca un dato valido la riga non c'è.
 
 ## Movimento
 
@@ -130,13 +142,22 @@ Inventario:
   entrata, 200ms uscita); i details si aprono in altezza (320ms, Chromium) con i punti sfalsati, freccia ruotata in 360ms
   (molla).
 - **Talk**: inclinazione 3D leggera col puntatore fine (±4°/±6°, ritorno 300ms), ombra in dissolvenza, pressione 0.98;
-  apertura del dialog con transizione di vista (la copertina diventa il poster, 420ms, molla) o dissolvenza con scala
+  apertura del dialog con transizione di vista (la copertina diventa il poster, 420ms, molla; non se la copertina è
+  tagliata dal bordo della fila di Ricerca, perché uscirebbe dalla fila) o dissolvenza con scala
   0.96→1 (anche in chiusura); barra di caricamento indeterminata. Nella fila di Ricerca i bordi sfumano solo se c'è altro
   da quel lato (guidati dallo scroll, senza JS) e le copertine ai bordi scendono a 0.95.
 - **Menu mobile**: il pannello scende in 220ms, le voci sfalsate di 40ms.
+- **Citazioni (Ricerca)**: le cifre scorrono al loro posto una volta per caricamento, come il contatore di uno strumento
+  da laboratorio. Solo CSS, avviato da `reveal.ts`: una striscia per cifra (`content: attr(data-roll)`, `aria-hidden`), solo
+  `transform`, 350ms di attesa (dopo la transizione di pagina), poi 900 + 250 × i ms con `--ease-out`, così l'ultima cifra
+  a destra gira di più e arriva per ultima (1,75 s con tre cifre). La cifra più a sinistra parte da 1, mai da 0. Bordi
+  delle strisce sfumati con una maschera; all'arrivo le strisce svaniscono e il testo vero torna inchiostro in 200ms.
+  Sotto i 5 secondi, quindi senza pausa. Senza JavaScript, con `reduced-motion` o con i colori forzati le strisce non
+  compaiono e il numero è testo normale.
 
 ## Da non fare
 
 Emoji, eyebrow sopra i titoli, numerazioni 01/02/03 decorative, griglie di card identiche fuori dalla pagina Interventi,
-contatori/statistiche, gradienti nel testo, glassmorphism decorativo, foto stock, illustrazioni generate, loghi a muro,
+contatori/statistiche (unica eccezione, chiesta da Daniele: le citazioni su Google Scholar, un solo numero con fonte e data,
+solo in Ricerca), gradienti nel testo, glassmorphism decorativo, foto stock, illustrazioni generate, loghi a muro,
 iframe che si caricano da soli, loop senza pausa, animazioni che nascondono contenuto senza JavaScript.

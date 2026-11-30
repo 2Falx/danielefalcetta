@@ -2,12 +2,18 @@
 /**
  * Talk cards with local cover images (src/assets/talks/{slug}.jpg, made by
  * scripts/make_talk_covers.py). No request goes to Google until the visitor
- * acts: the title opens the deck on Google Slides in a new tab; with
- * `preview`, a button opens the preview dialog of the Talks page, which loads
- * the embed only after a second, explicit click.
+ * acts. The title link (stretched over the card) opens the deck on Google
+ * Slides in a new tab: always on touch and without JavaScript.
  *
- * variant 'rail': one scrolling row with snap (Research page).
- * variant 'grid': 3 / 2 / 1 columns (Talks page).
+ * `dialog`: the page also renders DeckDialog.astro. On desktop (JS, hover and
+ * a fine pointer) a plain click or Enter on a single-deck card opens that
+ * local preview instead; modified and middle clicks still open Google Slides.
+ * The dialog loads the embed only after a second, explicit click.
+ * `preview` (with `dialog`): a "Preview" button under each single-deck card
+ * for touch and narrow screens; on desktop it is hidden (the card opens it).
+ *
+ * variant 'rail': one scrolling row with snap (Research page: `dialog`).
+ * variant 'grid': 3 / 2 / 1 columns (Talks page: `dialog preview`).
  */
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
@@ -18,20 +24,23 @@ interface Props {
   talks: Talk[];
   lang: Lang;
   variant: 'rail' | 'grid';
+  /** The page renders DeckDialog: on desktop, single-deck cards open it. */
+  dialog?: boolean;
+  /** With `dialog`: a "Preview" button per single-deck card (touch and narrow screens). */
   preview?: boolean;
   /** Heading level of the card titles. */
   level?: 2 | 3;
 }
 
-const { talks, lang, variant, preview = false, level = 3 } = Astro.props;
+const { talks, lang, variant, dialog = false, preview = false, level = 3 } = Astro.props;
 const H = level === 2 ? 'h2' : 'h3';
 
 const files = import.meta.glob<ImageMetadata>('../assets/talks/*.jpg', { eager: true, import: 'default' });
 const coverOf = (slug: string) => files[`../assets/talks/${slug}.jpg`];
 
-// Large poster for the preview dialog (same origin, WebP).
+// Large poster for the preview dialog (same origin, WebP; set as the dialog's src only when it opens).
 const posters = new Map<string, string>();
-if (preview) {
+if (dialog) {
   for (const talk of talks) {
     const c = coverOf(talk.slug);
     if (c) posters.set(talk.slug, (await getImage({ src: c, width: 1200, format: 'webp' })).src);
@@ -126,24 +135,25 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
                 </p>
                 {talk.deck ? (
                   <H class="talk__title">
-                    <a class="stretched" href={pubUrl(talk.deck)} target="_blank" rel="noopener" aria-describedby={extId}>
+                    <a
+                      class="stretched"
+                      href={pubUrl(talk.deck)}
+                      target="_blank"
+                      rel="noopener"
+                      aria-describedby={extId}
+                      data-deck-link={dialog ? '' : undefined}
+                      data-embed={dialog ? embedUrl(talk.deck) : undefined}
+                      data-title={dialog ? title : undefined}
+                      data-poster={dialog ? (posters.get(talk.slug) ?? '') : undefined}
+                    >
                       {title}
                     </a>
                   </H>
                 ) : (
                   <H class="talk__title">{title}</H>
                 )}
-                {preview && talk.deck && (
-                  <button
-                    type="button"
-                    class="talk__preview"
-                    aria-haspopup="dialog"
-                    data-preview
-                    data-embed={embedUrl(talk.deck)}
-                    data-pub={pubUrl(talk.deck)}
-                    data-title={title}
-                    data-poster={posters.get(talk.slug) ?? ''}
-                  >
+                {dialog && preview && talk.deck && (
+                  <button type="button" class="talk__preview" aria-haspopup="dialog" data-preview>
                     <svg viewBox="0 0 16 16" aria-hidden="true">
                       <rect x="1.5" y="3" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" />
                       <path d="M6.5 5.6v3.8L10 7.5z" fill="currentColor" />
@@ -636,6 +646,13 @@ const gridSizes = '(min-width: 64rem) 22rem, (min-width: 40rem) 45vw, calc(100vw
   /* Without JavaScript the dialog cannot open: the title link stays. */
   :global(:root:not(.js)) .talk__preview {
     display: none;
+  }
+
+  /* Desktop: the card itself opens the preview (DeckDialog.astro), so the button is redundant. */
+  @media (hover: hover) and (pointer: fine) {
+    :global(:root.js) .talk__preview {
+      display: none;
+    }
   }
 
 

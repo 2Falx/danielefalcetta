@@ -1,0 +1,158 @@
+---
+/**
+ * "179 citations on Google Scholar, as of 30 November 2026": one sentence in
+ * the Research header (Daniele's request; the only counter on the site, see
+ * DESIGN.md). The number and its read date come from src/data/scholar.json
+ * (scripts/scholar-fetch.mjs). Without a valid record the line is left out.
+ *
+ * The digits roll into place once, like the counter of a lab instrument: CSS
+ * only, started by the existing reveal.ts (`data-reveal`), `transform` only on
+ * aria-hidden strips whose digits are generated content (`attr(data-roll)`),
+ * then a 200ms cross-fade back to the real text. Without JS, with reduced
+ * motion or in forced colours the strips never show and the real number is
+ * plain text. Screen readers, copy and find only ever see the real sentence.
+ */
+import { type Lang, pick } from '../i18n/ui';
+import { person } from '../data/profile';
+import { asOf, formatCount, formatReadDate, scholar } from '../data/scholar';
+import { rollEnd, rollStrips } from '../lib/odometer';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  one: { en: 'citation on', it: 'citazione su' },
+  many: { en: 'citations on', it: 'citazioni su' },
+};
+
+const text = scholar ? formatCount(scholar.citations, lang) : '';
+const strips = rollStrips(text);
+const digits = [...text].filter((c) => /\d/.test(c)).length;
+---
+
+{
+  scholar && (
+    <p class="cites" data-reveal style={`--odo-end:${rollEnd(digits)}ms`}>
+      {/* No whitespace inside .cites__num: the strips must line up with the text. */}
+      <span class="cites__num"><span class="cites__value">{text}</span><span class="odo" aria-hidden="true">{strips.map((s) => <span style={`--to:${s.to};--i:${s.i}`} data-roll={s.roll} />)}</span></span>{' '}
+      {pick(scholar.citations === 1 ? copy.one : copy.many, lang)}{' '}
+      <a href={person.links.scholar} rel="me noopener">Google Scholar</a>,{' '}
+      {/* One block: "al 30 / novembre 2026" split across lines reads badly on a phone. "all’8" takes no space. */}
+      <span class="cites__date">{asOf(scholar.fetchedAt, lang)}<time datetime={scholar.fetchedAt}>{formatReadDate(scholar.fetchedAt, lang)}</time></span>
+    </p>
+  )
+}
+
+<style>
+  .cites {
+    margin-top: var(--space-m);
+    max-width: var(--measure);
+    color: var(--graphite);
+    font-size: var(--step-0);
+    line-height: 1.5;
+  }
+
+  .cites__num {
+    position: relative;
+    display: inline-block;
+    margin-right: 0.15em;
+    font: 600 var(--step-3) / 1.15 var(--font-serif);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /*
+   * The date stays whole: it moves to the next line as one block and breaks
+   * inside only when it is wider than the column (text at 200% on a phone).
+   * `white-space: nowrap` would run it out of the column there.
+   */
+  .cites__date {
+    display: inline-block;
+  }
+
+  .odo {
+    display: none;
+  }
+
+  /*
+   * The roll: only with JS, motion allowed and no forced colours. Strip i runs
+   * 900 + 250 x i ms after a 350ms delay (clears the page transition), so the
+   * rightmost digit lands last, at --odo-end (src/lib/odometer.ts). Then the
+   * strips fade out while the real text fades back to ink (200ms cross-fade:
+   * a cut would show a 1px tick where strips land on a sub-pixel).
+   */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :global(:root.js) .cites[data-reveal] .cites__value {
+      color: transparent;
+    }
+
+    :global(:root.js) .cites[data-reveal] .odo {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Soft drum edges; the landed digits are not dimmed. */
+    :global(:root.js) .cites[data-reveal] .odo > span {
+      height: 1.15em;
+      overflow: clip;
+      mask-image: linear-gradient(transparent, #000 0.16em, #000 0.99em, transparent);
+    }
+
+    :global(:root.js) .cites[data-reveal] .odo > span::before {
+      content: attr(data-roll);
+      display: block;
+      white-space: pre;
+      transform: translateY(calc(var(--to) * -1.15em));
+    }
+
+    :global(:root.js) .cites[data-reveal]:not([data-reveal='in']) .odo > span::before {
+      transform: none;
+    }
+
+    :global(:root.js) .cites[data-reveal='in'] .odo > span::before {
+      animation: odo-roll calc(900ms + var(--i) * 250ms) var(--ease-out) 350ms both;
+    }
+
+    :global(:root.js) .cites[data-reveal='in'] .cites__value {
+      animation: odo-text 200ms ease-out var(--odo-end) forwards;
+    }
+
+    :global(:root.js) .cites[data-reveal='in'] .odo {
+      animation: odo-off 200ms ease-in var(--odo-end) forwards;
+    }
+
+    /* Fail-safe, as in .reveal-kids: the script never marked it, so show the number anyway. */
+    :global(:root.js) .cites[data-reveal=''] .cites__value {
+      animation: odo-text 1ms 3s forwards;
+    }
+
+    :global(:root.js) .cites[data-reveal=''] .odo {
+      animation: odo-off 1ms 3s forwards;
+    }
+  }
+
+  @keyframes odo-roll {
+    from {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes odo-text {
+    to {
+      color: var(--ink);
+    }
+  }
+
+  @keyframes odo-off {
+    to {
+      opacity: 0;
+    }
+  }
+</style>

@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const updated = { en: '27 November 2026', it: '27 novembre 2026' };
+const updated = { en: '30 November 2026', it: '30 novembre 2026' };
 const githubPrivacy = 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement';
 const googlePrivacy = 'https://policies.google.com/privacy';
 const garante = 'https://www.garanteprivacy.it/';
@@ -65,7 +65,8 @@ const mail = `mailto:${person.email}`;
 
           <h2>Contenuti esterni</h2>
           <p>
-            Nella pagina Interventi le slide su Google Slides vengono caricate solo se premi “Carica le slide da Google”.
+            Nelle pagine Interventi e Ricerca le slide su Google Slides vengono caricate solo se premi “Carica le slide da
+            Google”.
             Da quel momento il tuo browser si collega a Google, che può impostare cookie e ricevere il tuo indirizzo IP,
             secondo l’
             <a href={googlePrivacy} rel="noopener">
@@ -137,7 +138,8 @@ const mail = `mailto:${person.email}`;
 
           <h2>External content</h2>
           <p>
-            On the Talks page, the slides are loaded from Google only if you press “Load slides from Google”. From that
+            On the Talks and Research pages, the slides are loaded from Google only if you press “Load slides from
+            Google”. From that
             moment your browser connects to Google, which may set cookies and receive your IP address under{' '}
             <a href={googlePrivacy} rel="noopener">
               Google’s privacy policy

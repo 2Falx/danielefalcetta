@@ -3,6 +3,8 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import WillisGraph from '../components/WillisGraph.astro';
 import TalkRail from '../components/TalkRail.astro';
+import CitationCount from '../components/CitationCount.astro';
+import DeckDialog from '../components/DeckDialog.astro';
 import { type Lang, enIfSame, pick, route, t } from '../i18n/ui';
 import { talks } from '../data/talks';
 import { kindLabel, projects, publications, slug } from '../data/research';
@@ -66,6 +68,7 @@ const markSelf = (authors: string) =>
     <div class="research-head__text">
       <h1>{pick(copy.title, lang)}</h1>
       <p>{pick(copy.lead, lang)}</p>
+      <CitationCount lang={lang} />
     </div>
     <div class="research-head__figure recede">
       <WillisGraph lang={lang} />
@@ -173,10 +176,12 @@ const markSelf = (authors: string) =>
   <section class="section" id="talks" aria-labelledby="talks-title">
     <div class="wrap">
       <h2 id="talks-title" class="section-title">{t(lang, 'nav.talks')}</h2>
-      <TalkRail talks={singleTalks} lang={lang} variant="rail" />
+      <TalkRail talks={singleTalks} lang={lang} variant="rail" dialog />
       <p class="more"><a href={route(lang, 'talks')}>{t(lang, 'talks.all')}</a></p>
     </div>
   </section>
+
+  <DeckDialog lang={lang} />
 </Base>
 
 <style>

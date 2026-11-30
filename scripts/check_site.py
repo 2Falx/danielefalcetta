@@ -13,6 +13,11 @@ scheme (light, dark) it:
   * on mobile, checks that every visible link, button and summary is at least
     44px tall (CLAUDE.md touch-target rule; inline links in running text are
     exempt, as in WCAG 2.5.8)
+  * on Research, checks the citation count: number and date equal to
+    /scholar.json at load, shown once, no aria-live; reduced motion: the
+    rolling digits are hidden; --motion: the line does not shift while the
+    digits roll, and afterwards the real number is in ink and the digits have
+    faded out. A last pass with JavaScript off checks the number shows.
 
 By default the browser asks for reduced motion, so pages are checked in their
 static state. --motion checks them with animations running instead
@@ -32,6 +37,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -135,6 +141,73 @@ MOTION_OUTSIDE_JS = r"""() => {
   return [...out];
 }"""
 
+# Citation count in the Research header (CitationCount.astro): the real number and its read
+# date are in the DOM from the start; the rolling strips (.odo) are decoration only.
+CITES_JS = r"""() => {
+  const p = document.querySelector('.cites');
+  if (!p) return null;
+  const v = p.querySelector('.cites__value'), num = p.querySelector('.cites__num');
+  const odo = p.querySelector('.odo'), t = p.querySelector('time');
+  return {
+    count: document.querySelectorAll('.cites').length,
+    value: v.textContent,
+    datetime: t ? t.getAttribute('datetime') : null,
+    date: t ? t.textContent.trim() : '',
+    text: p.innerText.replace(/\s+/g, ' ').trim(),
+    valueColor: getComputedStyle(v).color,
+    inkColor: getComputedStyle(num).color,
+    odoDisplay: getComputedStyle(odo).display,
+    odoOpacity: getComputedStyle(odo).opacity,
+    live: !!p.closest('[aria-live]') || !!p.querySelector('[aria-live]'),
+  };
+}"""
+
+# --motion: replay the roll and sample the number's width and the line's height while it runs
+# (nothing may shift), then SETTLE_JS waits for it to finish.
+CITES_REPLAY_JS = r"""async () => {
+  const p = document.querySelector('.cites');
+  if (!p) return null;
+  p.dataset.reveal = 'pending';
+  void p.offsetWidth;
+  p.dataset.reveal = 'in';
+  const num = p.querySelector('.cites__num');
+  const out = [];
+  for (let k = 0; k < 5; k++) {
+    const a = num.getBoundingClientRect(), b = p.getBoundingClientRect();
+    out.push(`${a.width.toFixed(2)}x${b.height.toFixed(2)}`);
+    await new Promise((r) => setTimeout(r, 380));
+  }
+  return out;
+}"""
+
+
+def cites_problems(c: dict | None, expected: dict, stage: str, motion: bool) -> list[str]:
+    """Check the facts from CITES_JS against the published record (stage: 'load' or 'end')."""
+    if c is None:
+        return ['citation count missing from the Research header']
+    out = []
+    digits = ''.join(ch for ch in c['value'] if ch.isdigit())
+    if c['count'] != 1:
+        out.append(f"citation count shown {c['count']} times")
+    if digits != str(expected['citations']):
+        out.append(f"citation count {c['value']!r} differs from scholar.json ({expected['citations']})")
+    if c['datetime'] != expected['fetchedAt'] or not c['date'] or c['datetime'] > date.today().isoformat():
+        out.append(f"citation date {c['datetime']!r} / {c['date']!r} differs from scholar.json ({expected['fetchedAt']}) or is in the future")
+    if not c['text'].startswith(c['value']) or 'Google Scholar' not in c['text']:
+        out.append(f"citation sentence reads {c['text']!r}")
+    if c['live']:
+        out.append('citation count inside an aria-live region')
+    if stage == 'end' or not motion:
+        # Reduced motion: the strips never show. Motion: after the roll they have faded out.
+        if c['valueColor'] != c['inkColor']:
+            out.append(f"citation number not in ink at rest ({c['valueColor']} vs {c['inkColor']})")
+        if not motion and c['odoDisplay'] != 'none':
+            out.append(f"reduced motion: rolling digits displayed ({c['odoDisplay']})")
+        if motion and c['odoOpacity'] != '0':
+            out.append(f"rolling digits still visible after the roll (opacity {c['odoOpacity']})")
+    return out
+
+
 SMALL_TARGETS_JS = r"""() => {
   const out = [];
   for (const el of document.querySelectorAll('a, button, summary')) {
@@ -176,6 +249,9 @@ def main() -> int:
     failures = 0
 
     with sync_playwright() as pw:
+        req = pw.request.new_context()
+        expected = req.get(urljoin(args.base, 'scholar.json')).json()
+        req.dispose()
         browser = pw.chromium.launch()
         for vp_name, vp in VIEWPORTS.items():
             for scheme in ('light', 'dark'):
@@ -203,9 +279,18 @@ def main() -> int:
                     url = urljoin(args.base, path)
                     resp = page.goto(url, wait_until='networkidle')
                     status = resp.status if resp else 0
+                    cites: list[str] = []
+                    if path.endswith('research/'):
+                        cites += cites_problems(page.evaluate(CITES_JS), expected, 'load', args.motion)
+                        if args.motion:
+                            sizes = page.evaluate(CITES_REPLAY_JS)
+                            if sizes and len(set(sizes)) != 1:
+                                cites.append(f'citation line shifts while the digits roll: {sizes}')
                     if args.motion:
                         # Check the settled page (see SETTLE_JS).
                         page.evaluate(SETTLE_JS)
+                    if path.endswith('research/'):
+                        cites += cites_problems(page.evaluate(CITES_JS), expected, 'end', args.motion)
                     # Compare with the configured width: on mobile, wide content makes the
                     # browser zoom out, which also widens innerWidth and would hide it.
                     overflow = page.evaluate('document.documentElement.scrollWidth') - vp['width']
@@ -231,6 +316,7 @@ def main() -> int:
                     if external:
                         problems.append('third-party hosts contacted: ' + ', '.join(sorted(external)))
                     problems += violations
+                    problems += cites
                     if not args.motion:
                         moving = page.evaluate(MOTION_OUTSIDE_JS)
                         if moving:
@@ -249,6 +335,20 @@ def main() -> int:
                         page.screenshot(path=str(SHOTS / name), full_page=True)
                     page.close()
                 ctx.close()
+
+        # JavaScript off (motion allowed, the worst case): the final number shows, with no strips.
+        ctx = browser.new_context(viewport=VIEWPORTS['desktop'], java_script_enabled=False, reduced_motion='no-preference')
+        for path in [p for p in (args.pages or PAGES) if p.endswith('research/')]:
+            page = ctx.new_page()
+            page.goto(urljoin(args.base, path), wait_until='networkidle')
+            # Without JS the page is static: CITES_JS runs through the protocol, not page scripts.
+            problems = cites_problems(page.evaluate(CITES_JS), expected, 'end', False)
+            print(('FAIL ' if problems else 'ok   ') + f'no-js   light /{path} (citation count)')
+            for p in problems:
+                print('     - ' + p)
+            failures += bool(problems)
+            page.close()
+        ctx.close()
         browser.close()
 
     print(f'\n{failures} page/viewport combination(s) with problems. Screenshots in {SHOTS}')
