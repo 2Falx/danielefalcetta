@@ -1,0 +1,18 @@
+name: Schedule probe
+
+# Temporary test (2026-12-07), to be removed: the schedule in deploy.yml has never fired.
+# This checks whether GitHub fires any scheduled workflow in this repository.
+# Only a schedule trigger, no permissions, no checkout: it prints the time and stops.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Print the time
+        run: echo "Scheduled event received at $(date -u +%FT%TZ) ($GITHUB_EVENT_NAME)"
