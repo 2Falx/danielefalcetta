@@ -1,9 +1,11 @@
 /**
  * Work and education as one vessel: a trunk (newest first, the BSc is the
  * root) with branches for parallel periods. Awards.
- * Source: Daniele_Falcetta_AI_Engineer_CV.tex (September 2026). Client names
- * and internal project names stay out of this file on purpose. The full
- * detail is in the CV PDF; the site keeps one line per stop.
+ * Source: Daniele_Falcetta_AI_Engineer_CV.tex (September 2026); dates, Accenture
+ * points, production status and awards as in the December 2026 CV, v4.10 (Daniele,
+ * 2026-12-04 and 2026-12-07). Client names and internal project names stay out of
+ * this file on purpose. The full detail is in the CV PDF; the site keeps one line
+ * per stop.
  */
 import type { L10n } from '../i18n/ui';
 import type { LogoName } from '../components/Logo.astro';
@@ -21,7 +23,7 @@ export interface Stop {
   logos?: LogoName[];
   /** One line under the title. */
   summary?: L10n;
-  /** Shown in a "Details" disclosure. */
+  /** Shown in a "Details" disclosure; at most 3 (Daniele, 2026-12-07). `**word**` is shown in bold. */
   points?: L10n[];
   /** Disclosure open by default. */
   open?: boolean;
@@ -40,18 +42,25 @@ export const vessel: Stop[] = [
     when: { en: '2026–present', it: '2026–oggi' },
     logos: ['accenture'],
     open: true,
+    // 3 in production (document checks, damage model, claim opening); the banking RAG is a pilot.
+    summary: {
+      // A no-break space keeps each figure with the next word.
+      en: '4\u00A0end-to-end systems for insurance and banking, 3\u00A0in\u00A0production.',
+      it: '4\u00A0sistemi end-to-end per il settore assicurativo e bancario, 3\u00A0in\u00A0produzione.',
+    },
     points: [
       {
-        en: 'RAG assistants and hybrid search over banking documentation',
-        it: 'Assistenti RAG e ricerca ibrida sulla documentazione bancaria',
+        en: '**Requirements** gathering with business teams, functional analysis and regular **results presentations** to stakeholders',
+        it: '**Raccolta dei requisiti** con il business, analisi funzionale e **presentazione periodica dei risultati** agli stakeholder',
       },
       {
-        en: 'OCR, document and call processing, signature detection and vehicle repair cost estimation for insurance claims',
-        it: 'OCR, analisi di documenti e telefonate, rilevamento delle firme e stima dei costi di riparazione dei veicoli per i sinistri assicurativi',
+        en: '**RAG assistants** and hybrid search over banking documentation; **document AI** for insurance claims: OCR and transcription of documents, emails and audio, signature detection, repair cost estimates from vehicle photos',
+        it: '**Assistenti RAG** e ricerca ibrida sulla documentazione bancaria; **document AI** per i sinistri assicurativi: OCR e trascrizione di documenti, email e audio, rilevamento delle firme, stima dei costi di riparazione dalle foto dei veicoli',
       },
       {
-        en: 'Production on Azure and Google Cloud: real-time and batch, CI/CD',
-        it: 'Messa in produzione su Azure e Google Cloud: real-time e batch, CI/CD',
+        // Production is on Azure only; Google Cloud was the banking pilot (Daniele, 2026-12-04).
+        en: '**Replacing LLMs** with more accurate models, chosen by statistical tests on the benchmark: k-NN for policy coverage, fine-tuned DINOv2 for damage estimation; **production on Azure ML**, real-time and batch, with CI/CD and monitoring',
+        it: '**Sostituzione degli LLM** con modelli più accurati, scelti con test statistici sul benchmark: k-NN per le coperture di polizza, DINOv2 con fine-tuning per stimare i danni; **messa in produzione su Azure ML**, real-time e batch, con CI/CD e monitoraggio',
       },
     ],
   },
@@ -63,10 +72,11 @@ export const vessel: Stop[] = [
     place: { en: 'Biot, France', it: 'Biot, Francia' },
     when: '2023–2026',
     logos: ['sorbonne', 'eurecom'],
-    // Claim worded as in the MICCAI 2025 paper (#2457), not as in the CV.
+    // The whole thesis, not one paper (Daniele, 2026-12-07). Sources: the thesis title ("From Annotation-Efficient
+    // Selection to Population-Scale Insights") and the CV's PhD bullets. The 30% claim stays in research.ts.
     summary: {
-      en: 'Deep learning for 3D medical imaging: one-shot active learning that nearly matches fully supervised performance with only 30% of the labels.',
-      it: 'Deep learning per l’imaging medico 3D: active learning one-shot che si avvicina alle prestazioni del modello completamente supervisionato usando solo il 30% delle etichette.',
+      en: 'Deep learning for 3D brain-vessel imaging with limited annotations: active learning that reduces the labels needed, an open dataset and annotation framework, and graph-based vessel analysis at population scale.',
+      it: 'Deep learning per l’imaging 3D dei vasi cerebrali con annotazioni limitate: active learning che riduce le etichette necessarie, un dataset e un framework di annotazione aperti, e analisi dei vasi basata su grafi su scala di popolazione.',
     },
     points: [
       {
@@ -136,6 +146,12 @@ export interface Award {
 }
 
 export const awards: Award[] = [
+  {
+    // Daniele, 2026-12-07; the CV says "ISBI 2026 (oral)".
+    title: { en: 'Oral presentation', it: 'Presentazione orale' },
+    detail: { en: 'CaravelMetrics, ISBI 2026', it: 'CaravelMetrics, ISBI 2026' },
+    when: '2026',
+  },
   {
     title: { en: 'Best Paper Award', it: 'Best Paper Award' },
     detail: { en: 'MICCAI Deep Breast Workshop', it: 'MICCAI Deep Breast Workshop' },

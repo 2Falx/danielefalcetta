@@ -10,12 +10,12 @@ Tutti i contenuti stanno in `src/data/` e sono bilingui (`{ en: '...', it: '...'
 ## Fonti (in ordine di affidabilità)
 
 1. Quello che l'utente scrive nella conversazione.
-2. Il CV in LaTeX: `C:\Users\daniele.falcetta\OneDrive - Accenture\Documents\PROGETTI\Daniele_Falcetta_AI_Engineer_CV.tex` (ha una pagina EN e una IT) e `General.tex` (versione accademica). Se c'è un CV più recente, chiedi quale usare.
-3. Il report sul profilo LinkedIn nella stessa cartella (`Report_finale_profilo_LinkedIn_*.pdf`): posizionamento e formulazioni pubbliche consigliate.
+2. Il CV in LaTeX: `C:\Users\daniele.falcetta\OneDrive - Accenture\Documents\PROGETTI\2026-09\ATS\SOURCE\Daniele_Falcetta_AI_Engineer_CV.tex` (ha una pagina EN e una IT) e `General.tex` (versione accademica, stessa cartella). In PROGETTI c'è una cartella per versione (`2026-11\`, `2026-12\`, ognuna con `ATS\SOURCE` e `ATS\PDF`): se c'è un CV più recente, chiedi quale usare.
+3. Il report sul profilo LinkedIn in `PROGETTI\REFERENCE\` (`Report_finale_profilo_LinkedIn_*.pdf`): posizionamento e formulazioni pubbliche consigliate.
 4. Il paper o la pagina ufficiale della conferenza, per titoli, autori, venue e link.
 
 Il profilo LinkedIn non è leggibile in automatico (blocca i client, HTTP 999): chiedi all'utente di incollare il testo se serve.
-**Non usare** i file `CLAUDE_*.md` della cartella PROGETTI: sono documentazione interna di progetti cliente.
+**Non usare** i file in `PROGETTI\REFERENCE\PROJECT_DOCS\` (`CLAUDE_*.md`) e `PROGETTI\REFERENCE\PROJECT_NOTES\`: sono documentazione interna di progetti cliente.
 
 ## Dove va cosa
 

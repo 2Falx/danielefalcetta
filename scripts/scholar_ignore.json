@@ -4,11 +4,15 @@
     "reason": "arXiv preprint (v4) of the NEJM AI 2026 TopCoW paper, which is on the site"
   },
   {
+    "title": "Benchmarking the cow with the topcow challenge: topology-aware anatomical segmentation of the circle of willis for CTA and MRA (2025)",
+    "reason": "another Scholar entry of the TopCoW arXiv preprint (2312.17670); the NEJM AI 2026 paper is on the site"
+  },
+  {
     "title": "TopCoW: benchmarking topology-aware anatomical segmentation of the circle of willis (CoW) for CTA and MRA",
     "reason": "arXiv preprint of the NEJM AI 2026 TopCoW paper, which is on the site"
   },
   {
-    "title": "Annotation-Efficient Selection and Collaborative Datasets for Clinical Translation in Brain Vessel Segmentation",
-    "reason": "MICCAI 2025 Doctoral Consortium talk (EURECOM record); listed on the Talks page, not a publication"
+    "title": "Translation in Brain Vessel Segmentation",
+    "reason": "Scholar entry with a truncated title of the MICCAI 2025 Doctoral Symposium chapter (LNCS, doi 10.1007/978-3-032-25244-9_2), which is on the site"
   }
 ]

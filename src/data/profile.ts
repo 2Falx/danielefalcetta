@@ -1,7 +1,9 @@
 /**
  * Identity, links and the short texts used across the site.
- * Source of truth: Daniele_Falcetta_AI_Engineer_CV.tex (September 2026) and the
- * LinkedIn positioning report. Keep claims verifiable; see CLAUDE.md.
+ * Source of truth: the December 2026 CV (v4.10, Daniele_Falcetta_AI_Engineer_CV_2026-12.tex),
+ * the September 2026 CV for the longer skill list, the LinkedIn positioning report and
+ * Daniele's own answers (2026-12-04, 2026-12-07) on what is in production. Keep claims
+ * verifiable; see CLAUDE.md.
  */
 import type { L10n } from '../i18n/ui';
 import type { TechName } from '../components/TechLogo.astro';
@@ -9,9 +11,10 @@ import type { TechName } from '../components/TechLogo.astro';
 export const person = {
   name: 'Daniele Falcetta',
   email: 'danielefalcetta228@gmail.com',
+  // Headline of the December 2026 CV. The Accenture job title stays in career.ts and the JSON-LD.
   role: {
-    en: 'AI Engineer & Decision Science Consultant',
-    it: 'AI Engineer & Decision Science Consultant',
+    en: 'AI/ML Engineer & Data Scientist',
+    it: 'AI/ML Engineer & Data Scientist',
   } satisfies L10n,
   /** One-line description used in <meta name="description"> and social cards. */
   description: {
@@ -54,18 +57,21 @@ export const now = {
     {
       title: { en: 'Document intelligence and computer vision', it: 'Document intelligence e computer vision' },
       body: {
-        en: 'OCR and transcription pipelines for documents and calls, and vehicle repair cost estimates, so insurance claims are opened without manual entry.',
-        it: 'Pipeline di OCR e trascrizione per documenti e telefonate, oltre alla stima dei costi di riparazione dei veicoli, per aprire i sinistri senza inserimento manuale.',
+        en: 'OCR and transcription pipelines for documents, emails and audio, automated checks and repair cost estimates from vehicle photos for insurance claims.',
+        it: 'Pipeline di OCR e trascrizione per documenti, email e audio, controlli automatici e stima dei costi di riparazione dalle foto dei veicoli per i sinistri assicurativi.',
       },
-      tags: [{ name: 'OCR' }, { name: 'Document Intelligence', logo: 'azure' }, { name: 'YOLOv8' }, { name: 'CLIP' }],
+      tags: [{ name: 'OCR' }, { name: 'Document Intelligence', logo: 'azure' }, { name: 'YOLOv8' }, { name: 'CLIP' }, { name: 'DINOv2' }],
     },
     {
-      title: { en: 'Production and MLOps', it: 'Messa in produzione e MLOps' },
+      // CV bullet 3: k-NN (claim opening) and DINOv2 (damage model) replaced LLMs after the benchmark tests;
+      // both count as in production (Daniele, 2026-12-07).
+      title: { en: 'Evaluation and MLOps', it: 'Valutazione e MLOps' },
       body: {
-        en: 'Real-time and batch pipelines on Azure and Google Cloud, with CI/CD, evaluation datasets and guardrails.',
-        it: 'Pipeline real-time e batch su Azure e Google Cloud, con CI/CD, dataset di valutazione e guardrail.',
+        en: 'Statistical tests on the benchmark to choose the most accurate model, such as k-NN and a fine-tuned DINOv2 in place of LLMs. Real-time and batch pipelines on Azure ML, with CI/CD and monitoring.',
+        it: 'Test statistici sul benchmark per scegliere il modello più accurato, come k-NN e DINOv2 con fine-tuning al posto degli LLM. Pipeline real-time e batch su Azure ML, con CI/CD e monitoraggio.',
       },
-      tags: [{ name: 'Azure ML', logo: 'azure' }, { name: 'Cloud Run', logo: 'googlecloud' }, { name: 'MLflow', logo: 'mlflow' }, { name: 'Terraform', logo: 'terraform' }],
+      // No Cloud Run: production is on Azure only (see the Accenture stop in career.ts).
+      tags: [{ name: 'Azure ML', logo: 'azure' }, { name: 'MLflow', logo: 'mlflow' }, { name: 'Terraform', logo: 'terraform' }],
     },
   ] satisfies { title: L10n; body: L10n; tags: Skill[] }[],
 };
@@ -81,9 +87,8 @@ export const skills: { group: L10n; items: Skill[] }[] = [
       { name: 'RAG' },
       { name: 'Hybrid retrieval' },
       { name: 'Reranking' },
-      { name: 'LangGraph' },
+      // LangGraph and Guardrails left on 2026-12-04 (Daniele): not used in a project / no formal guardrails.
       { name: 'Pydantic structured output', logo: 'pydantic' },
-      { name: { en: 'Guardrails', it: 'Guardrail' } },
       { name: { en: 'LLM evaluation', it: 'Valutazione degli LLM' } },
     ],
   },
@@ -128,6 +133,7 @@ export const skills: { group: L10n; items: Skill[] }[] = [
       { name: 'Transformers' },
       { name: 'YOLOv8' },
       { name: 'CLIP' },
+      { name: 'DINOv2' },
       { name: 'OCR' },
       { name: 'XGBoost' },
       { name: 'Optuna' },

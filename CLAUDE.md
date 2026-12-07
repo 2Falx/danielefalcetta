@@ -61,12 +61,12 @@ Non disattivare la verifica SSL: scarica i file con `curl` (usa l'archivio certi
 
 ## Regole sui contenuti (obbligatorie)
 
-1. **Non inventare nulla.** Ogni affermazione deve venire da una fonte: CV (`Daniele_Falcetta_AI_Engineer_CV.tex`, cartella `OneDrive - Accenture/Documents/PROGETTI/`), il report sul profilo LinkedIn nella stessa cartella, i paper pubblicati, o l'utente. Se manca un dato, chiedi o lascia fuori; non riempire con testo plausibile.
+1. **Non inventare nulla.** Ogni affermazione deve venire da una fonte: CV (`Daniele_Falcetta_AI_Engineer_CV.tex` in `OneDrive - Accenture/Documents/PROGETTI/2026-09/ATS/SOURCE/`; le versioni successive sono in `2026-11/` e `2026-12/`, ognuna con `ATS/SOURCE` e `ATS/PDF`), il report sul profilo LinkedIn (`PROGETTI/REFERENCE/`), i paper pubblicati, o l'utente. Se manca un dato, chiedi o lascia fuori; non riempire con testo plausibile.
    Unica fonte automatica: il numero di citazioni in Ricerca viene dal profilo pubblico di Google Scholar, letto in CI, e
    compare sempre con la data della lettura ("as of" / "al"), mai la data della build. Solo lì: mai nella meta description,
    nell'og-image, nel JSON-LD, nel CV o in altre pagine (non si aggiornerebbe). Usa la colonna "All", non "Since 20xx".
 2. **Niente promesse non dimostrabili.** Vietati superlativi e numeri senza fonte ("SOTA", "top 1%", "drasticamente", "tra i migliori al mondo"). Una percentuale entra solo se è nel CV o in un paper, e va segnalata all'utente da verificare.
-3. **Riservatezza Accenture.** Non pubblicare nomi di clienti, nomi interni di progetti/repository, endpoint, metriche su dati interni. Usa solo le formulazioni generiche già nel CV (es. "vehicle damage estimation", "enterprise application search"). I file `CLAUDE_*.md` nella cartella PROGETTI sono documentazione interna di progetti cliente: **non usarli come fonte per il sito**.
+3. **Riservatezza Accenture.** Non pubblicare nomi di clienti, nomi interni di progetti/repository, endpoint, metriche su dati interni. Usa solo le formulazioni generiche già nel CV (es. "vehicle damage estimation", "enterprise application search"). I file in `PROGETTI/REFERENCE/PROJECT_DOCS/` (`CLAUDE_*.md`) e `PROGETTI/REFERENCE/PROJECT_NOTES/` sono documentazione interna di progetti cliente: **non usarli come fonte per il sito**.
 4. **Bilingue sempre.** Ogni testo nuovo va in `en` e `it`, con lo stesso significato (niente "con lode" se l'inglese non dice "with honours").
 5. **Niente emoji** nei contenuti e nell'interfaccia. Icone solo come SVG disegnati.
 6. Il proprio nome negli autori delle pubblicazioni viene evidenziato automaticamente (`D. Falcetta`).
@@ -74,7 +74,7 @@ Non disattivare la verifica SSL: scarica i file con `curl` (usa l'archivio certi
    retroterra passato, compatto. Niente segnali di disponibilità per posizioni accademiche, collaborazioni di ricerca o
    consulenze. Navigazione principale: Home · Esperienza · Ricerca; Interventi resta online ma si raggiunge da Ricerca e dal footer.
 8. **Loghi degli strumenti solo se nel CV.** Nelle competenze e nei chip compaiono solo strumenti presenti nel CV
-   (`Daniele_Falcetta_AI_Engineer_CV.tex` o `General.tex`). OpenCV, MONAI, VTK, nibabel, SimpleITK non ci sono: restano fuori.
+   (`Daniele_Falcetta_AI_Engineer_CV.tex` o `General.tex`, in `PROGETTI/2026-09/ATS/SOURCE/`). OpenCV, MONAI, VTK, nibabel, SimpleITK non ci sono: restano fuori.
 9. Le cifre del lavoro di ricerca seguono il paper, non il CV: per l'active learning one-shot "si avvicina alle prestazioni
    del modello completamente supervisionato usando solo il 30% delle etichette" (MICCAI 2025, paper 2457); non "70%".
 

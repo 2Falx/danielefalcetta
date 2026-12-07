@@ -37,8 +37,9 @@ export const projects: Project[] = [
     venue: 'ISBI 2026',
     year: '2026',
     summary: {
-      en: 'Turns 3D brain-vessel segmentations into graphs and extracts morphometric, topological, fractal and geometric features, for analysis at scale.',
-      it: 'Trasforma le segmentazioni 3D dei vasi cerebrali in grafi ed estrae caratteristiche morfometriche, topologiche, frattali e geometriche, per analisi su larga scala.',
+      // Oral presentation at ISBI 2026: Daniele, 2026-12-07.
+      en: 'Turns 3D brain-vessel segmentations into graphs and extracts morphometric, topological, fractal and geometric features, for analysis at scale. Oral presentation at ISBI 2026.',
+      it: 'Trasforma le segmentazioni 3D dei vasi cerebrali in grafi ed estrae caratteristiche morfometriche, topologiche, frattali e geometriche, per analisi su larga scala. Presentazione orale a ISBI 2026.',
     },
     figure: {
       src: caravel,
@@ -182,6 +183,15 @@ export const publications: Publication[] = [
     kind: 'journal',
   },
   {
+    // doi.org CSL: single author, LNCS, online 2026-08-02 (print volume dated 2027, which Scholar shows).
+    title: 'Annotation-Efficient Selection and Collaborative Datasets for Clinical Translation in Brain Vessel Segmentation',
+    authors: 'D. Falcetta',
+    venue: 'MICCAI 2025 Doctoral Symposium, LNCS, pp. 14–24',
+    year: '2026',
+    href: 'https://doi.org/10.1007/978-3-032-25244-9_2',
+    kind: 'conference',
+  },
+  {
     title: 'TopBrain Segmentation Challenge for Whole Brain Vessel Anatomy',
     authors: 'K. Yang, P. Shi, H. Huang, …, D. Falcetta, et al.',
     venue: 'medRxiv',
@@ -197,6 +207,7 @@ export const publications: Publication[] = [
     year: '2026',
     href: 'https://arxiv.org/abs/2512.03869',
     kind: 'conference',
+    notes: [{ en: 'Oral presentation', it: 'Presentazione orale' }],
   },
   {
     title: 'Advancing Brain Vessel Analysis: From Annotation-Efficient Selection to Population-Scale Insights',

@@ -71,7 +71,12 @@ const enPart = lang !== 'en' && !titleLang && stop.enPrefix && title.startsWith(
             </summary>
             <ul class="points">
               {stop.points.map((pt, i) => (
-                <li style={`--i:${i}`}>{pick(pt, lang)}</li>
+                <li style={`--i:${i}`}>
+                  {/* **keyword** in a point is shown in bold (text only, never HTML). */}
+                  {pick(pt, lang)
+                    .split('**')
+                    .map((part, k) => (k % 2 ? <strong>{part}</strong> : part))}
+                </li>
               ))}
             </ul>
           </details>
