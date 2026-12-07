@@ -139,7 +139,7 @@ MCP in `.mcp.json`: `playwright` (navigare e testare il sito) e `chrome-devtools
 ## Deploy
 
 - Push su `main` → GitHub Actions (`.github/workflows/deploy.yml`) builda e pubblica.
-- Lo stesso workflow parte anche ogni lunedì alle 05:17 UTC (`schedule`) per aggiornare le citazioni senza commit né push:
+- Lo stesso workflow parte anche ogni giorno alle 11:07 UTC (`schedule`; 12:07 in Italia, 13:07 con l'ora legale) per aggiornare le citazioni senza commit né push:
   prima i test (`node --test`), poi `scripts/scholar-fetch.mjs`, poi la build. Lo script controlla `robots.txt` (longest
   match, RFC 9309) prima di ogni richiesta, usa un User-Agent onesto, non riprova, e su captcha, 429 o 5xx si ferma. Se la
   lettura non va, usa l'ultimo valore buono: `/scholar.json` del sito pubblicato, poi `src/data/scholar.json` committato

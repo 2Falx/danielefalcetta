@@ -46,7 +46,7 @@ export const ROBOTS_URL = `${ORIGIN}/robots.txt`;
 export const LIVE_URL = 'https://2falx.github.io/danielefalcetta/scholar.json';
 /** Product token for robots.txt groups; no group names it, so the `*` group applies. */
 export const UA_TOKEN = 'site-build';
-export const USER_AGENT = `${UA_TOKEN}/1.0 (static site build; reads one public profile about once a week)`;
+export const USER_AGENT = `${UA_TOKEN}/1.0 (static site build; reads one public profile about once a day)`;
 export const MAX_DROP = 0.1; // drops up to 10% are published automatically
 export const REUSE_DAYS = 6; // push builds reuse a last good value younger than this
 export const STALE_DAYS = 30; // scheduled runs fail when the value in use is older than this
