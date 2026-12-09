@@ -139,11 +139,15 @@ MCP in `.mcp.json`: `playwright` (navigare e testare il sito) e `chrome-devtools
 ## Deploy
 
 - Push su `main` → GitHub Actions (`.github/workflows/deploy.yml`) builda e pubblica.
-- Lo stesso workflow parte anche ogni giorno alle 11:07 UTC (`schedule`; 12:07 in Italia, 13:07 con l'ora legale) per aggiornare le citazioni senza commit né push:
+- Lo stesso workflow parte anche il lunedì, il mercoledì e il sabato alle 05:17 UTC (`schedule`) per aggiornare le citazioni senza commit né push:
   prima i test (`node --test`), poi `scripts/scholar-fetch.mjs`, poi la build. Lo script controlla `robots.txt` (longest
   match, RFC 9309) prima di ogni richiesta, usa un User-Agent onesto, non riprova, e su captcha, 429 o 5xx si ferma. Se la
   lettura non va, usa l'ultimo valore buono: `/scholar.json` del sito pubblicato, poi `src/data/scholar.json` committato
   (vince il più recente). Sui push non contatta Scholar se l'ultimo valore ha meno di 6 giorni.
+- GitHub avvia le esecuzioni programmate anche con molte ore di ritardo (a dicembre 2026 tra 11 e 13 ore): è normale.
+  Scholar a volte risponde ai server di GitHub con un 403 o un captcha: la build tiene l'ultimo valore con la sua data e
+  lascia un `::warning::`. Di solito il blocco passa da solo e la lettura successiva arriva entro 2-3 giorni, quindi un
+  fallimento isolato non richiede interventi; se il blocco dura, dopo 30 giorni scatta l'allarme (punto sotto).
 - Calo delle citazioni oltre il 10% (per esempio Scholar unisce i doppioni di TopCoW): resta il valore pubblicato. Le
   esecuzioni programmate e manuali falliscono con un `::error::` (GitHub manda l'email); per pubblicare il valore nuovo:
   Actions → "Deploy to GitHub Pages" → "Run workflow", spuntando "Accept a big change in the Google Scholar count"
@@ -152,7 +156,9 @@ MCP in `.mcp.json`: `playwright` (navigare e testare il sito) e `chrome-devtools
 - Regola dei 60 giorni: GitHub disattiva i workflow programmati nei repo pubblici dopo 60 giorni senza attività. Il job
   `keepalive` (solo `actions: write`, solo sulle esecuzioni programmate) richiama l'API "enable" sul workflow; GitHub non
   documenta se questo azzera il conteggio. Se il workflow risulta disattivato: Actions → "Enable workflow". Intanto il sito
-  mostra l'ultimo numero con la sua data, quindi resta vero.
+  mostra l'ultimo numero con la sua data, quindi resta vero. Se in Actions non compare nessuna esecuzione programmata
+  per più di una settimana, controlla che il workflow sia attivo: senza esecuzioni programmate anche l'allarme dei 30
+  giorni resta muto.
 - Permessi del token per job (minimo indispensabile): build `contents: read`; deploy `pages: write`, `id-token: write`;
   keepalive `actions: write`. Nessun job scrive nel repository.
 - In GitHub → Settings → Pages, la sorgente deve essere **"GitHub Actions"** (non "Deploy from a branch").

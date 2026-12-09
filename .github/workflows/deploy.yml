@@ -11,10 +11,11 @@ on:
         type: boolean
         default: false
   schedule:
-    # Every day at 11:07 UTC (12:07 in Rome, 13:07 in summer): refreshes the Google Scholar citation
-    # count (scripts/scholar-fetch.mjs).
+    # Mondays, Wednesdays and Saturdays at 05:17 UTC: refreshes the Google Scholar citation count
+    # (scripts/scholar-fetch.mjs). Every 2-3 days, so a read that Scholar blocks (it sometimes answers
+    # the runners with a 403 or a captcha) is tried again within days. GitHub may start these runs hours late.
     # Off the hour on purpose: GitHub delays scheduled runs, and may drop them, at the start of each hour.
-    - cron: '7 11 * * *'
+    - cron: '17 5 * * 1,3,6'
 
 # Least privilege: no default permissions; each job asks only for what it needs.
 permissions: {}
