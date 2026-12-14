@@ -257,8 +257,23 @@ async function get(fetchImpl, url, ms) {
     redirect: 'manual', // a redirect (consent page, /sorry/ captcha) is a failed read, not something to follow
     signal: AbortSignal.timeout(ms),
   });
-  if (res.status !== 200) throw new ReadError(`HTTP ${res.status} from ${new URL(url).host}`);
+  if (res.status !== 200) throw new ReadError(`HTTP ${res.status} from ${new URL(url).host}${redirectTarget(res, url)}`);
   return decodeBody(await res.arrayBuffer(), res.headers.get('content-type'));
+}
+
+/**
+ * For a redirect, " to host/path" of its Location, so the log tells a /sorry/ captcha from a consent page.
+ * Never the query string: it can carry tokens and the address that was asked for.
+ */
+function redirectTarget(res, url) {
+  const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
+  if (!location) return '';
+  try {
+    const to = new URL(location, url);
+    return ` to ${to.host}${to.pathname}`;
+  } catch {
+    return ' to an unreadable location';
+  }
 }
 
 /** Decodes with the response's charset: Scholar serves ISO-8859-1 to non-browser clients, and `res.text()` always assumes UTF-8. */

@@ -148,6 +148,18 @@ test('T2 captcha, 429, 503, timeout, empty body, redirect: fallback with a warni
   }
 });
 
+test('T2b a redirect names where it pointed (host and path only, never the query)', async () => {
+  const sorry = 'https://www.google.com/sorry/index?continue=https://scholar.google.com/citations&q=EgQTOKEN';
+  let r = await go({ map: { [PROFILE_URL]: { status: 302, headers: { location: sorry } } } });
+  assert.equal(r.status, 'fallback');
+  assert.match(r.said('warning'), /HTTP 302 from scholar\.google\.com to www\.google\.com\/sorry\/index\./);
+  assert.doesNotMatch(r.said('warning'), /TOKEN|continue=/);
+  r = await go({ map: { [PROFILE_URL]: { status: 302, headers: { location: '/citations?hl=en&user=X' } } } }); // relative
+  assert.match(r.said('warning'), /HTTP 302 from scholar\.google\.com to scholar\.google\.com\/citations\./);
+  r = await go({ map: { [PROFILE_URL]: { status: 302 } } }); // no Location header
+  assert.match(r.said('warning'), /HTTP 302 from scholar\.google\.com\./);
+});
+
 test('T6 last good: the newest valid of live copy and baseline wins, with its own date', async () => {
   let r = await go({ map: { [PROFILE_URL]: { status: 503 } }, live: JSON.stringify(snap(176, '2026-11-23')) });
   assert.deepEqual([r.record.citations, r.record.fetchedAt], [176, '2026-11-23']);
